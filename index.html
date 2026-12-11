@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0369A1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="الألعاب التعليمية - أ/ وائل" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <title>تطبيق الألعاب التعليمية مع أستاذ وائل</title>
+
+  <!-- استيراد خط IBM Plex Sans Arabic للواجهة العصرية وخط Noto Naskh Arabic للنصوص المشكولة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- مكتبة Tailwind CSS للتصميم المتجاوب والحديث -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- أيقونات Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+            naskh: ['"Noto Naskh Arabic"', 'serif'],
+          },
+          colors: {
+            brandNavy: '#0F172A',
+            brandBlue: '#0369A1',
+            brandTeal: '#0D9488',
+            brandGold: '#D97706',
+          },
+          animation: {
+            'bounce-slow': 'bounce 2.4s infinite',
+            'float': 'float 3.5s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-7px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #F8FAFC;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.07) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 45%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* أزرار تفاعلية بظل ناعم وخفيف على المعالج */
+    .btn-3d {
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.12), 0 2px 0 rgba(15, 23, 42, 0.12);
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px -3px rgba(15, 23, 42, 0.15), 0 2px 0 rgba(15, 23, 42, 0.12);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(1.5px);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+    }
+
+    /* بطاقات بيضاء سريعة وخفيفة بدون إجهاد بطاقة الرسوميات */
+    .glass-card {
+      background: #FFFFFF;
+      box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+
+    .pro-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.05);
+    }
+
+    /* تسريع عرض الجداول الكبيرة (50 - 200+ طالب) */
+    .perf-row {
+      content-visibility: auto;
+      contain-intrinsic-size: 56px;
+    }
+
+    /* خط النسخ الواضح للنصوص اللغوية والتشكيل */
+    .tashkeel-text {
+      font-family: 'Noto Naskh Arabic', serif !important;
+      line-height: 2.05;
+      letter-spacing: 0.01em;
+    }
+
+    /* شريط تمرير مخصص */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* حركة اهتزاز عند الخطأ */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .animate-shake {
+      animation: shake 0.42s ease-in-out;
+    }
+
+    /* حركة ظهور سلسة */
+    @keyframes popIn {
+      0% { transform: scale(0.95) translateY(8px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* قصاصات الاحتفال */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(340px) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: confettiFall 2.4s ease-out forwards;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-sky-100 selection:text-sky-900 antialiased">
+
+  <!-- حاوية الإشعارات المخصصة (بديل alert) -->
+  <div id="toast-container" class="fixed top-5 left-4 right-4 z-50 flex flex-col items-center pointer-events-none gap-2.5"></div>
+
+  <!-- نافذة التأكيد المخصصة (بديل confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-200 animate-pop text-center">
+      <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-4 text-3xl">
+        <i class="fa-solid fa-circle-question"></i>
+      </div>
+      <h3 id="confirm-title" class="text-2xl font-bold text-slate-900 mb-2">تأكيد الإجراء</h3>
+      <p id="confirm-message" class="text-base text-slate-600 mb-6 leading-relaxed"></p>
+      <div class="flex gap-3 justify-center">
+        <button id="confirm-yes" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-2xl text-base flex-1">
+          نعم، تأكيد
+        </button>
+        <button id="confirm-no" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl text-base flex-1 transition">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي الاحترافي للتطبيق -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-[0_2px_15px_-3px_rgba(15,23,42,0.04)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-600 via-sky-700 to-teal-700 text-white flex items-center justify-center text-2xl shadow-md ring-4 ring-sky-50 shrink-0">
+          <i class="fa-solid fa-gamepad"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+              تطبيق الألعاب التعليمية
+            </h1>
+            <span class="inline-flex items-center gap-1 text-xs sm:text-sm bg-amber-50 border border-amber-200 text-amber-800 px-3 py-0.5 rounded-full font-bold">
+              <i class="fa-solid fa-award text-amber-500"></i>
+              <span>مع أستاذ وائل</span>
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium">المنصة التفاعلية الذكية لمهارات اللغة العربية</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <!-- زر تثبيت التطبيق -->
+        <button id="install-app-btn" onclick="handleInstallApp()" title="تثبيت التطبيق على جهازك" class="btn-3d bg-gradient-to-l from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+          <i id="install-app-icon" class="fa-solid fa-download"></i>
+          <span id="install-app-text">تثبيت التطبيق</span>
+        </button>
+
+        <!-- مؤشر الاتصال السحابي -->
+        <div id="sync-badge" class="flex items-center gap-2 bg-slate-100 border border-slate-200/80 text-slate-700 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-text">جاري الاتصال...</span>
+        </div>
+
+        <!-- زر كتم/تشغيل الصوت -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" title="تشغيل/كتم المؤثرات الصوتية" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 text-slate-700 flex items-center justify-center text-base transition">
+          <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <!-- زر الخروج -->
+        <button id="logout-btn" onclick="logoutUser()" class="hidden bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 px-4 py-2 rounded-xl text-sm font-bold items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>تسجيل الخروج</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-10">
+
+    <!-- ========================================================= -->
+    <!-- 1. شاشة الدخول الرئيسية (Landing / Login Screen)          -->
+    <!-- ========================================================= -->
+    <section id="view-login" class="max-w-5xl mx-auto animate-pop">
+      <!-- ترويسة ترحيبية احترافية -->
+      <div class="text-center mb-9">
+        <div class="inline-flex items-center gap-2 bg-sky-50 border border-sky-200/80 text-sky-800 px-4 py-1.5 rounded-full text-sm font-bold mb-3">
+          <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+          <span>تطبيق الألعاب التعليمية مع أستاذ وائل</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-2.5 tashkeel-text">
+          مَرْحَبًا بِكُمْ فِي تَطْبِيقِ الْأَلْعَابِ التَّعْلِيمِيَّةِ!
+        </h2>
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
+          أدخل رقمك السري الخاص للدخول إلى ساحة التحديات التفاعلية المباشرة بإشراف الأستاذ وائل
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+        <!-- بطاقة دخول الطالب -->
+        <div class="lg:col-span-7 glass-card rounded-[28px] p-6 sm:p-9 border border-slate-200/90 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-l from-sky-500 via-teal-500 to-emerald-500"></div>
+
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-6">
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center text-2xl shadow-sm">
+                  <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <div>
+                  <h3 class="text-2xl font-bold text-slate-900">بوابة الطالب البطل</h3>
+                  <p class="text-slate-500 text-sm sm:text-base">أدخل الرقم السري المكون من 4 أرقام للبدء</p>
+                </div>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold">
+                <i class="fa-solid fa-bolt"></i> دخول مباشر
+              </span>
+            </div>
+
+            <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="space-y-5 relative z-10">
+              <div>
+                <label for="student-pin-input" class="block text-sm font-bold text-slate-700 mb-2">
+                  الرقم السري الخاص بالطالب:
+                </label>
+                <input
+                  type="tel"
+                  id="student-pin-input"
+                  maxlength="4"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  placeholder="• • • •"
+                  autocomplete="off"
+                  class="w-full text-center text-4xl sm:text-5xl font-bold tracking-[0.55em] py-4 px-4 rounded-2xl border-2 border-slate-200 focus:border-sky-600 focus:ring-4 focus:ring-sky-100 outline-none bg-slate-50/80 text-slate-900 transition"
+                  required
+                />
+              </div>
+
+              <!-- لوحة أرقام لمسية أنيقة -->
+              <div class="grid grid-cols-5 gap-2.5 pt-1">
+                <button type="button" onclick="appendStudentPin('1')" class="btn-3d bg-white hover:bg-sky-50 border border-slate-200 rounded-xl py-3 text-xl font-bold text-slate-800">1</button>
+                <button type="button" onclick="appendStudentPin('2')" class="btn-3d bg-white hover:bg-sky-50 border border-slate-200 rounded-xl py-3 text-xl font-bold text-slate-800">2</button>
+                <button type="button" onclick="appendStudentPin('3')" class="btn-3d bg-white hover:bg-sky-50 border border-slate-200 rounded-xl py-3 text-xl font-bold text-slate-800">3</button>
+                <button type="button" onclick="appendStudentPin('4')" class="btn-3d bg-white hover:bg-sky-50 border border-slate-200 rounded-xl py-3 text-xl font-bold text-slate-800">4</button>
+                <button type="button" onclick="appendStudentPin('5')" class="btn-3d bg-white hover:bg-sky-50 border border-slate-200 rounded-xl py-3 text-xl font-bold text-slate-800">5</button>
+                <button type="button" onclick="appendStudentPin('6')" class="btn-3d bg-white hover:bg-sky-50 border border-slate-200 rounded-xl py-3 text-xl font-bold text-slate-800">6</button>
+                <button type="button" onclick="appendStudentPin('7')" class="btn-3d bg-white hover:bg-sky-50 border border-slate-200 rounded-xl py-3 text-xl font-bold text-slate-800">7</button>
+                <button type="button" onclick="appendStudentPin('8')" class="btn-3d bg-white hover:bg-sky-50 border border-slate-200 rounded-xl py-3 text-xl font-bold text-slate-800">8</button>
+                <button type="button" onclick="appendStudentPin('9')" class="btn-3d bg-white hover:bg-sky-50 border border-slate-200 rounded-xl py-3 text-xl font-bold text-slate-800">9</button>
+                <button type="button" onclick="clearStudentPin()" class="btn-3d bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl py-3 text-lg font-bold text-rose-600" title="مسح">
+                  <i class="fa-solid fa-delete-left"></i>
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                id="student-login-btn"
+                class="w-full btn-3d bg-gradient-to-l from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-bold text-xl py-4 rounded-2xl flex items-center justify-center gap-3"
+              >
+                <span>انْطَلِقْ إِلَى التَّحَدِّي</span>
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+            </form>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-500">
+            <i class="fa-solid fa-shield-halved text-teal-600"></i>
+            <span>الرقم السري الخاص بك يزودك به معلمك الأستاذ وائل</span>
+          </div>
+        </div>
+
+        <!-- بطاقة دخول المعلم (تصميم تنفيذي داكن وأنيق) -->
+        <div class="lg:col-span-5 rounded-[28px] p-6 sm:p-8 shadow-xl bg-slate-900 text-white flex flex-col justify-between relative overflow-hidden border border-slate-800">
+          <div class="absolute -top-20 -left-20 w-56 h-56 bg-sky-500/10 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="absolute -bottom-20 -right-20 w-56 h-56 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+          <div class="relative z-10">
+            <div class="flex items-center gap-3.5 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/30 text-amber-400 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-chalkboard-user"></i>
+              </div>
+              <div>
+                <span class="text-xs font-bold text-amber-400 tracking-wide">لوحة الإدارة والتحكم</span>
+                <h3 class="text-2xl font-bold text-white">بوابة المعلم</h3>
+              </div>
+            </div>
+
+            <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+              منصة الأستاذ وائل لإعداد الألعاب التعليمية، إدارة أرقام الطلاب، وإطلاق التحديات المباشرة مع رصد النتائج والترتيب الفوري.
+            </p>
+
+            <div id="teacher-pin-box" class="space-y-4">
+              <div>
+                <label for="teacher-pin-input" class="block text-sm font-semibold text-slate-300 mb-2">
+                  الرمز السري للمعلم:
+                </label>
+                <input
+                  type="password"
+                  id="teacher-pin-input"
+                  inputmode="numeric"
+                  placeholder="••••"
+                  onkeydown="if(event.key==='Enter') handleTeacherLogin()"
+                  class="w-full text-center text-2xl font-bold tracking-[0.4em] py-3.5 px-4 rounded-2xl border border-slate-700 focus:border-amber-400 focus:ring-4 focus:ring-amber-400/20 outline-none bg-slate-800/90 text-white placeholder-slate-500 transition"
+                />
+              </div>
+
+              <button
+                type="button"
+                onclick="handleTeacherLogin()"
+                class="w-full btn-3d bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-lg py-3.5 rounded-2xl flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-lock-open"></i>
+                <span>دخول لوحة المعلم</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6 bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3.5 text-xs text-slate-300 leading-relaxed relative z-10">
+            <i class="fa-solid fa-circle-info text-amber-400 ml-1"></i>
+            تبقى جميع الألعاب محفوظة كمسودات خاصة بالمعلم ولا تظهر للطلاب إلا عند الضغط على <strong>«إرسال اللعبة للطلاب الآن»</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط تثبيت التطبيق على الشاشة الرئيسية -->
+      <div id="login-install-banner" class="mt-7 pro-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border border-sky-200/80 bg-gradient-to-l from-sky-50/80 via-white to-teal-50/70">
+        <div class="flex items-center gap-3.5 text-center sm:text-right">
+          <div class="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <div>
+            <h4 class="text-base sm:text-lg font-bold text-slate-900">ثبّت تطبيق الألعاب التعليمية مع أستاذ وائل على جهازك</h4>
+            <p class="text-xs sm:text-sm text-slate-600">للوصول السريع بلمسة واحدة من الشاشة الرئيسية للجوال أو الجهاز اللوحي أو الكمبيوتر</p>
+          </div>
+        </div>
+        <button type="button" onclick="handleInstallApp()" class="btn-3d bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-3 rounded-2xl text-sm sm:text-base flex items-center gap-2 shrink-0">
+          <i class="fa-solid fa-download text-amber-400"></i>
+          <span>تثبيت التطبيق الآن</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. لوحة تحكم المعلم (Teacher Dashboard)                   -->
+    <!-- ========================================================= -->
+    <section id="view-teacher" class="hidden space-y-6 animate-pop">
+
+      <!-- شريط الإحصائيات السريعة للمعلم -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="pro-card rounded-2xl p-4 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-gamepad"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500">الألعاب في المكتبة</div>
+            <div id="kpi-games-count" class="text-2xl font-bold text-slate-900">0</div>
+          </div>
+        </div>
+
+        <div class="pro-card rounded-2xl p-4 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500">الطلاب المسجلون</div>
+            <div id="kpi-students-count" class="text-2xl font-bold text-slate-900">0</div>
+          </div>
+        </div>
+
+        <div class="pro-card rounded-2xl p-4 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-flag-checkered"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500">الجولات المنفذة</div>
+            <div id="kpi-sessions-count" class="text-2xl font-bold text-slate-900">0</div>
+          </div>
+        </div>
+
+        <div class="pro-card rounded-2xl p-4 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-signal"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500">حالة البث المباشر</div>
+            <div id="kpi-live-status" class="text-base font-bold text-slate-700">بانتظار الإرسال</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط التحكم المباشر عندما تكون هناك لعبة نشطة حالياً -->
+      <div id="live-game-banner" class="hidden bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-emerald-500/40 relative overflow-hidden">
+        <div class="absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-l from-emerald-400 via-teal-400 to-sky-400"></div>
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4 text-center sm:text-right">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center text-2xl shrink-0">
+              <i class="fa-solid fa-satellite-dish animate-pulse"></i>
+            </div>
+            <div>
+              <div class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 px-3 py-0.5 rounded-full text-xs font-bold mb-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>بث مباشر نشط الآن على شاشات الطلاب</span>
+              </div>
+              <h3 id="live-game-title" class="text-xl sm:text-2xl font-bold text-white">عنوان اللعبة النشطة</h3>
+              <p class="text-slate-300 text-sm sm:text-base mt-0.5">
+                إنجاز الطلاب:
+                <strong id="live-completed-count" class="text-amber-400 text-lg">0</strong>
+                من أصل
+                <strong id="live-total-students" class="text-white text-lg">0</strong>
+                طالب
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3.5">
+            <!-- العداد التنازلي للمعلم -->
+            <div class="bg-slate-800/90 px-5 py-2.5 rounded-2xl border border-slate-700 text-center min-w-[135px]">
+              <div class="text-xs text-slate-400 font-medium">الوقت المتبقي</div>
+              <div id="teacher-live-timer" class="text-2xl sm:text-3xl font-bold text-amber-400 tracking-wider font-mono" dir="ltr">00:00</div>
+            </div>
+
+            <button onclick="endActiveGameNow()" class="btn-3d bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-3.5 rounded-2xl text-base flex items-center gap-2">
+              <i class="fa-solid fa-circle-stop"></i>
+              <span>إنهاء اللعبة وإغلاقها</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويبات لوحة المعلم -->
+      <div class="pro-card rounded-2xl p-1.5 flex flex-wrap gap-1.5">
+        <button onclick="switchTeacherTab('games')" id="tab-btn-games" class="teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition bg-sky-600 text-white shadow-sm">
+          <i class="fa-solid fa-gamepad"></i>
+          <span>مكتبة الألعاب والإرسال</span>
+        </button>
+        <button onclick="switchTeacherTab('students')" id="tab-btn-students" class="teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-users"></i>
+          <span>الطلاب والأرقام السرية</span>
+          <span id="students-count-badge" class="bg-slate-200/80 text-slate-700 text-xs px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTeacherTab('results')" id="tab-btn-results" class="teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-trophy"></i>
+          <span>النتائج ولوحة الترتيب</span>
+        </button>
+        <button onclick="switchTeacherTab('settings')" id="tab-btn-settings" class="teacher-tab-btn py-3 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100" title="الإعدادات">
+          <i class="fa-solid fa-gear"></i>
+          <span class="sm:inline hidden">الإعدادات</span>
+        </button>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- تبويب 1: مكتبة الألعاب وإنشاء لعبة جديدة                -->
+      <!-- ======================================================= -->
+      <div id="teacher-tab-games" class="space-y-6">
+        <div class="pro-card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6 rounded-3xl">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900">مكتبة الألعاب التعليمية (مسودات المعلم)</h3>
+            <p class="text-slate-500 text-sm sm:text-base mt-0.5">الألعاب المحفوظة هنا خاصة بك ولا تظهر للطلاب إلا عند الضغط على «إرسال اللعبة للطلاب الآن 🚀»</p>
+          </div>
+          <button onclick="openGameEditor()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-3 rounded-2xl text-base flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>إنشاء لعبة جديدة</span>
+          </button>
+        </div>
+
+        <!-- شبكة بطاقات الألعاب -->
+        <div id="games-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- يتم تعبئتها ديناميكياً -->
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- تبويب 2: إدارة الطلاب والأرقام السرية                   -->
+      <!-- ======================================================= -->
+      <div id="teacher-tab-students" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- إضافة طالب واحد -->
+          <div class="lg:col-span-5 pro-card rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-user-plus"></i></span>
+              <span>إضافة طالب جديد</span>
+            </h3>
+            <form onsubmit="addSingleStudent(event)" class="space-y-4">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">اسم الطالب الثلاثي أو الثنائي:</label>
+                <input type="text" id="new-student-name" placeholder="مثال: محمد أحمد العتيبي" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-sky-600 focus:ring-4 focus:ring-sky-100 outline-none text-base" />
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">الرقم السري (4 أرقام - اختياري للتوليد التلقائي):</label>
+                <div class="flex gap-2">
+                  <input type="text" id="new-student-pin" maxlength="4" pattern="[0-9]{4}" placeholder="تلقائي" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-sky-600 outline-none text-base text-center font-bold tracking-widest" />
+                  <button type="button" onclick="fillRandomStudentPin()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 rounded-xl font-bold text-sm shrink-0 transition" title="توليد رقم عشوائي">
+                    <i class="fa-solid fa-dice ml-1"></i> توليد
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="w-full btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-base">
+                <i class="fa-solid fa-plus ml-1"></i> إضافة الطالب للقائمة
+              </button>
+            </form>
+          </div>
+
+          <!-- إضافة قائمة طلاب دفعة واحدة -->
+          <div class="lg:col-span-7 pro-card rounded-3xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-users-rectangle"></i></span>
+                <span>استيراد قائمة طلاب دفعة واحدة (50+ طالب)</span>
+              </h3>
+              <span class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
+                يدعم النسخ المباشر من نظام نور وإكسل
+              </span>
+            </div>
+            <p class="text-sm text-slate-500">الصق أسماء الطلاب هنا (كل اسم في سطر مستقل — حتى 200 طالب دفعة واحدة) وسيتم تنظيف الترقيم وتوليد رقم سري خاص لكل طالب فوراً:</p>
+            <textarea id="bulk-students-textarea" rows="4" placeholder="1. سعد خالد الشمري&#10;2. عبدالله فهد القحطاني&#10;3. يوسف ناصر الدوسري" class="w-full p-4 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 outline-none text-base"></textarea>
+            <button type="button" id="bulk-add-btn" onclick="addBulkStudents()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl text-base flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>إضافة القائمة وتوليد الأرقام السرية فوراً</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- جدول الطلاب المسجلين -->
+        <div class="pro-card rounded-3xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-xl font-bold text-slate-900">قائمة أبطال الفصل (<span id="total-students-label">0</span> طالب)</h3>
+              <p class="text-sm text-slate-500">ابحث بالاسم أو الرقم السري، أو انسخ القائمة كاملة لمشاركتها مع الطلاب</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyStudentsList()" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                <i class="fa-solid fa-copy"></i>
+                <span>نسخ الأسماء والأرقام السرية</span>
+              </button>
+              <button onclick="confirmDeleteAllStudents()" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition">
+                <i class="fa-solid fa-trash-can"></i>
+                <span>حذف الكل</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- شريط البحث السريع عن الطالب -->
+          <div class="mb-4 relative">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-4 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="student-search-input"
+              oninput="handleStudentSearch(this.value)"
+              placeholder="بحث سريع باسم الطالب أو الرقم السري (مثال: محمد أو 4821)..."
+              class="w-full pr-11 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-sky-500 outline-none text-sm sm:text-base transition"
+            />
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-sm font-bold">
+                  <th class="p-3.5 w-14">#</th>
+                  <th class="p-3.5">اسم الطالب</th>
+                  <th class="p-3.5 text-center">الرقم السري الخاص</th>
+                  <th class="p-3.5 text-center w-36">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body" class="divide-y divide-slate-100 text-base">
+                <!-- يتم تعبئتها ديناميكياً -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- شريط التنقل بين الصفحات للأعداد الكبيرة -->
+          <div id="students-pagination" class="hidden mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span id="students-page-info" class="text-slate-600 font-semibold"></span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeStudentsPage(-1)" id="students-prev-btn" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 disabled:opacity-40">السابق</button>
+              <button type="button" onclick="changeStudentsPage(1)" id="students-next-btn" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 disabled:opacity-40">التالي</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- تبويب 3: النتائج ولوحة الترتيب (Leaderboard)            -->
+      <!-- ======================================================= -->
+      <div id="teacher-tab-results" class="hidden space-y-6">
+        <div class="pro-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="results-session-select" class="font-bold text-slate-800 text-base">عرض نتائج الجولة:</label>
+            <select id="results-session-select" onchange="renderLeaderboard()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-sm sm:text-base text-slate-800 outline-none focus:border-sky-600">
+              <option value="">-- لا توجد جولات مرسلة بعد --</option>
+            </select>
+          </div>
+
+          <button onclick="copyResultsReport()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>نسخ تقرير الفائزين والدرجات</span>
+          </button>
+        </div>
+
+        <!-- شريط الإعلان التلقائي عن بطل الجولة ومعيار الفوز -->
+        <div id="winner-banner" class="hidden bg-gradient-to-l from-amber-500 via-amber-400 to-yellow-400 text-slate-950 rounded-3xl p-5 sm:p-6 shadow-lg border border-amber-300 flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4 text-center sm:text-right">
+            <div class="w-14 h-14 rounded-2xl bg-white/90 text-amber-600 flex items-center justify-center text-3xl shadow shrink-0">
+              👑
+            </div>
+            <div>
+              <div class="inline-flex items-center gap-1.5 bg-slate-900/10 text-slate-900 px-3 py-0.5 rounded-full text-xs font-bold mb-1">
+                <span>⚡ معيار الفوز: الأكثر إجابات صحيحة + الأسرع في الحل</span>
+              </div>
+              <h4 class="text-xl sm:text-2xl font-bold">
+                الفائز بالمركز الأول: <span id="winner-banner-name" class="underline decoration-slate-900/40">-</span>
+              </h4>
+            </div>
+          </div>
+          <div class="bg-white/90 px-5 py-2.5 rounded-2xl text-center shadow-sm shrink-0">
+            <div id="winner-banner-stats" class="text-base sm:text-lg font-bold text-emerald-800">-</div>
+          </div>
+        </div>
+
+        <!-- منصة التتويج للمراكز الثلاثة الأولى -->
+        <div id="podium-container" class="hidden grid-cols-1 md:grid-cols-3 gap-5 items-end pt-4">
+          <!-- المركز الثاني -->
+          <div id="podium-2" class="order-2 md:order-1 bg-gradient-to-b from-slate-100 via-white to-white border-2 border-slate-300 rounded-3xl p-5 text-center shadow-md">
+            <div class="text-5xl mb-2">🥈</div>
+            <div class="inline-block bg-slate-200/80 text-slate-800 px-3 py-0.5 rounded-full text-xs font-bold mb-1.5">المركز الثاني</div>
+            <h4 id="podium-2-name" class="text-xl font-bold text-slate-900 truncate">-</h4>
+            <p id="podium-2-score" class="text-base font-bold text-sky-700 mt-1">-</p>
+            <p id="podium-2-time" class="text-xs text-slate-500 mt-0.5">-</p>
+          </div>
+
+          <!-- المركز الأول -->
+          <div id="podium-1" class="order-1 md:order-2 bg-gradient-to-b from-amber-100/90 via-amber-50/40 to-white border-2 border-amber-400 rounded-3xl p-6 text-center shadow-xl md:-translate-y-3 relative">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-l from-amber-500 to-yellow-500 text-white px-4 py-0.5 rounded-full text-xs font-bold shadow">بطل التحدي</div>
+            <div class="text-6xl mb-2 animate-bounce-slow">🏆</div>
+            <div class="inline-block bg-amber-200/80 text-amber-900 px-3 py-0.5 rounded-full text-xs font-bold mb-1.5">المركز الأول</div>
+            <h4 id="podium-1-name" class="text-2xl font-bold text-slate-900 truncate">-</h4>
+            <p id="podium-1-score" class="text-lg font-bold text-emerald-700 mt-1">-</p>
+            <p id="podium-1-time" class="text-xs text-slate-600 mt-0.5">-</p>
+          </div>
+
+          <!-- المركز الثالث -->
+          <div id="podium-3" class="order-3 bg-gradient-to-b from-orange-100/80 via-white to-white border-2 border-orange-300 rounded-3xl p-5 text-center shadow-md">
+            <div class="text-5xl mb-2">🥉</div>
+            <div class="inline-block bg-orange-200/80 text-orange-900 px-3 py-0.5 rounded-full text-xs font-bold mb-1.5">المركز الثالث</div>
+            <h4 id="podium-3-name" class="text-xl font-bold text-slate-900 truncate">-</h4>
+            <p id="podium-3-score" class="text-base font-bold text-sky-700 mt-1">-</p>
+            <p id="podium-3-time" class="text-xs text-slate-500 mt-0.5">-</p>
+          </div>
+        </div>
+
+        <!-- جدول الترتيب الشامل لجميع الطلاب -->
+        <div class="pro-card rounded-3xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-ranking-star text-sky-600"></i>
+              <span>الترتيب التفصيلي للفائزين (الأكثر إجابات صحيحة ثم الأسرع في الحل)</span>
+            </h3>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <input
+                type="text"
+                id="leaderboard-search-input"
+                oninput="handleLeaderboardFilterChange()"
+                placeholder="بحث باسم الطالب..."
+                class="flex-1 sm:w-52 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-sky-500 outline-none text-sm"
+              />
+              <select
+                id="leaderboard-status-filter"
+                onchange="handleLeaderboardFilterChange()"
+                class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold text-sm text-slate-700 outline-none focus:border-sky-500"
+              >
+                <option value="all">جميع الطلاب</option>
+                <option value="finished">أنهى اللعبة ✅</option>
+                <option value="pending">لم ينهِ بعد ⏳</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-sm font-bold">
+                  <th class="p-3.5 w-24">الترتيب</th>
+                  <th class="p-3.5">اسم الطالب</th>
+                  <th class="p-3.5 text-center">الحالة</th>
+                  <th class="p-3.5 text-center">الإجابات الصحيحة</th>
+                  <th class="p-3.5 text-center">سرعة الحل (الزمن)</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-table-body" class="divide-y divide-slate-100 text-base">
+                <!-- يتم تعبئتها ديناميكياً -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="leaderboard-pagination" class="hidden mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span id="leaderboard-page-info" class="text-slate-600 font-semibold"></span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeLeaderboardPage(-1)" id="leaderboard-prev-btn" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 disabled:opacity-40">السابق</button>
+              <button type="button" onclick="changeLeaderboardPage(1)" id="leaderboard-next-btn" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 disabled:opacity-40">التالي</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- تبويب 4: إعدادات المعلم                                 -->
+      <!-- ======================================================= -->
+      <div id="teacher-tab-settings" class="hidden max-w-xl mx-auto pro-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-sliders"></i></span>
+          <span>إعدادات بوابة المعلم</span>
+        </h3>
+
+        <form onsubmit="updateTeacherPin(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">تغيير الرمز السري لدخول المعلم (الافتراضي: 1952):</label>
+            <input type="text" id="new-teacher-pin-input" maxlength="8" pattern="[0-9]{4,8}" placeholder="أدخل الرمز السري الجديد (4-8 أرقام)" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-amber-500 outline-none text-lg text-center font-bold tracking-widest" />
+          </div>
+          <button type="submit" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-xl text-base w-full">
+            حفظ الرمز السري الجديد
+          </button>
+        </form>
+
+        <div class="pt-5 border-t border-slate-200">
+          <h4 class="font-bold text-base text-slate-800 mb-1.5">إعادة تحميل الألعاب النموذجية الجاهزة</h4>
+          <p class="text-sm text-slate-500 mb-3">في حال قمت بحذف الألعاب النموذجية الثلاث وترغب في استعادتها إلى مكتبتك:</p>
+          <button type="button" onclick="restoreDefaultGames()" class="bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold px-4 py-2.5 rounded-xl text-sm transition">
+            <i class="fa-solid fa-rotate-left ml-1"></i> استعادة الألعاب النموذجية الثلاث
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. واجهة الطالب (Student Interactive Experience)          -->
+    <!-- ========================================================= -->
+    <section id="view-student" class="hidden max-w-4xl mx-auto space-y-6 animate-pop">
+
+      <!-- شريط ترحيبي علوي للطالب -->
+      <div class="pro-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-600 to-teal-600 text-white flex items-center justify-center text-xl shadow-sm">
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-semibold">أهلاً بالبطل المبدع</p>
+            <h2 id="student-display-name" class="text-xl sm:text-2xl font-bold text-slate-900">اسم الطالب</h2>
+          </div>
+        </div>
+        <div class="bg-sky-50 border border-sky-200/80 px-4 py-2 rounded-2xl text-sky-800 font-bold text-sm">
+          <i class="fa-solid fa-book-open ml-1.5 text-sky-600"></i> مادة لغتي الجميلة
+        </div>
+      </div>
+
+      <!-- الحالة أ: شاشة الانتظار (عندما لا توجد لعبة نشطة) -->
+      <div id="student-waiting-state" class="glass-card rounded-[28px] p-8 sm:p-14 text-center border border-slate-200 space-y-6">
+        <div class="relative w-24 h-24 mx-auto">
+          <div class="w-24 h-24 rounded-full bg-gradient-to-b from-sky-50 to-sky-100 border-2 border-sky-200 text-sky-600 flex items-center justify-center text-4xl shadow-inner">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+        </div>
+        <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 tashkeel-text">
+          أَهْلًا بِكَ يَا بَطَلُ!
+        </h3>
+        <p class="text-xl sm:text-2xl text-sky-800 font-semibold max-w-xl mx-auto leading-relaxed tashkeel-text">
+          بِانْتِظَارِ إِرْسَالِ اللُّعْبَةِ مِنَ الْمُعَلِّمِ أ/ وَائِل... اسْتَعِدَّ لِلتَّحَدِّي!
+        </p>
+        <div class="inline-flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-2.5 rounded-full text-sm font-bold">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>الشاشة متصلة ومستعدة.. ستبدأ اللعبة تلقائياً فور إرسالها</span>
+        </div>
+      </div>
+
+      <!-- الحالة ب: شاشة اللعب النشطة (Active Game Arena) -->
+      <div id="student-playing-state" class="hidden space-y-5">
+        <!-- شريط معلومات اللعبة والعداد التنازلي -->
+        <div class="pro-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span id="student-game-type-badge" class="inline-block bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold px-3 py-1 rounded-full mb-1">نوع التحدي</span>
+            <h3 id="student-game-title" class="text-xl sm:text-2xl font-bold text-slate-900">عنوان اللعبة</h3>
+          </div>
+
+          <!-- العداد التنازلي للطالب -->
+          <div id="student-timer-box" class="bg-slate-900 text-white px-5 py-2.5 rounded-2xl flex items-center gap-3 shadow-md">
+            <i class="fa-solid fa-stopwatch text-xl text-amber-400"></i>
+            <div>
+              <div class="text-[11px] text-slate-400 font-medium">الوقت المتبقي</div>
+              <div id="student-timer-display" class="text-2xl sm:text-3xl font-bold text-amber-400 font-mono" dir="ltr">00:00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- شريط التقدم -->
+        <div class="pro-card rounded-2xl p-3.5">
+          <div class="flex justify-between text-sm font-bold text-slate-600 mb-2">
+            <span>السؤال <span id="student-q-current" class="text-slate-900">1</span> من <span id="student-q-total" class="text-slate-900">5</span></span>
+            <span>النقاط المكتسبة: <span id="student-live-score" class="text-emerald-600 text-base">0</span> ⭐</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="student-progress-bar" class="h-full bg-gradient-to-l from-emerald-500 to-sky-600 transition-all duration-300 rounded-full" style="width: 20%"></div>
+          </div>
+        </div>
+
+        <!-- منطقة السؤال التفاعلية -->
+        <div id="student-question-card" class="glass-card rounded-[28px] p-6 sm:p-10 border border-slate-200 min-h-[330px] flex flex-col justify-between">
+          <!-- يتم حقن واجهة السؤال هنا حسب نوع اللعبة -->
+        </div>
+      </div>
+
+      <!-- الحالة ج: شاشة النتيجة النهائية وقفل المحاولة -->
+      <div id="student-finished-state" class="hidden glass-card rounded-[28px] p-8 sm:p-12 text-center border border-slate-200 space-y-6 animate-pop relative overflow-hidden">
+        <div id="confetti-wrapper" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        <div id="student-result-emoji" class="text-7xl sm:text-8xl animate-bounce-slow relative z-10">🏆</div>
+        <h3 id="student-result-heading" class="text-2xl sm:text-4xl font-bold text-slate-900 tashkeel-text relative z-10">
+          أَحْسَنْتَ يَا بَطَلُ! لَقَدْ أَنْهَيْتَ التَّحَدِّي
+        </h3>
+        <p id="student-result-subtext" class="text-base sm:text-lg text-slate-600 relative z-10">
+          تم تسجيل نتيجتك بنجاح في لوحة الترتيب لدى الأستاذ وائل
+        </p>
+
+        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto pt-2 relative z-10">
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+            <div class="text-xs text-emerald-700 font-bold mb-1">درجتك النهائية</div>
+            <div id="student-final-score" class="text-3xl sm:text-4xl font-bold text-emerald-900">0 / 0</div>
+          </div>
+          <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4">
+            <div class="text-xs text-sky-700 font-bold mb-1">زمن الحل</div>
+            <div id="student-final-time" class="text-3xl sm:text-4xl font-bold text-sky-900">0 ثانية</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 max-w-lg mx-auto text-slate-700 text-sm font-semibold relative z-10">
+          <i class="fa-solid fa-lock text-slate-500 ml-1.5"></i>
+          تم إغلاق هذه الجولة لديك بعد إتمام محاولتك. انتظر التحدي القادم من معلمك!
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- نافذة (Modal) إطلاق اللعبة وتحديد الوقت للمعلم           -->
+  <!-- ========================================================= -->
+  <div id="launch-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-rocket"></i></span>
+          <span>إرسال اللعبة للطلاب الآن</span>
+        </h3>
+        <button onclick="closeLaunchModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-slate-600 text-sm sm:text-base mb-5 leading-relaxed">
+        ستظهر لعبة <strong id="launch-game-name" class="text-sky-700"></strong> فوراً على شاشات جميع الطلاب المتصلين. اختر المدة الزمنية المحددة للتحدي:
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <button type="button" onclick="selectDurationPreset(60, this)" class="duration-preset-btn border border-slate-200 hover:border-emerald-500 rounded-2xl p-3 font-bold text-base text-slate-700 transition">
+          ⏱️ دقيقة واحدة (60 ث)
+        </button>
+        <button type="button" onclick="selectDurationPreset(120, this)" class="duration-preset-btn border-2 border-emerald-500 bg-emerald-50 rounded-2xl p-3 font-bold text-base text-emerald-800 transition">
+          ⏱️ دقيقتان (120 ث)
+        </button>
+        <button type="button" onclick="selectDurationPreset(180, this)" class="duration-preset-btn border border-slate-200 hover:border-emerald-500 rounded-2xl p-3 font-bold text-base text-slate-700 transition">
+          ⏱️ 3 دقائق (180 ث)
+        </button>
+        <button type="button" onclick="selectDurationPreset(300, this)" class="duration-preset-btn border border-slate-200 hover:border-emerald-500 rounded-2xl p-3 font-bold text-base text-slate-700 transition">
+          ⏱️ 5 دقائق (300 ث)
+        </button>
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-xs font-bold text-slate-600 mb-1.5">أو أدخل مدة مخصصة بالثواني:</label>
+        <input type="number" id="launch-custom-seconds" value="120" min="15" max="3600" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-lg font-bold text-center" />
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="confirmLaunchGame()" class="flex-1 btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl text-lg flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>ابدأ الإرسال الآن</span>
+        </button>
+        <button onclick="closeLaunchModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-3.5 rounded-2xl text-base transition">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- نافذة (Modal) إنشاء وتعديل الألعاب التعليمية للمعلم      -->
+  <!-- ========================================================= -->
+  <div id="editor-modal" class="fixed inset-0 bg-slate-900/55 z-40 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 my-auto max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4 shrink-0">
+        <h3 id="editor-modal-title" class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+          <span>إنشاء لعبة تعليمية جديدة</span>
+        </h3>
+        <button onclick="closeGameEditor()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto space-y-4 pl-1 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">عنوان اللعبة:</label>
+            <input type="text" id="editor-game-title" placeholder="مثال: تحدي اللام الشمسية والقمرية" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-sky-600 outline-none font-bold text-base" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">نمط اللعبة التفاعلية:</label>
+            <select id="editor-game-type" onchange="handleEditorTypeChange()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:border-sky-600 outline-none font-bold text-base">
+              <option value="mcq">اختيار من متعدد (بطاقات تفاعلية)</option>
+              <option value="sorting">سلال التصنيف الذكية</option>
+              <option value="missing">أكمل الحرف أو الحركة الناقصة</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">وصف مختصر للتحدي (اختياري):</label>
+          <input type="text" id="editor-game-desc" placeholder="وصف يوضح الهدف من اللعبة للطلاب..." class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:border-sky-600 outline-none text-sm" />
+        </div>
+
+        <!-- أسماء السلال عند اختيار نمط التصنيف -->
+        <div id="editor-sorting-categories-box" class="hidden bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+          <div class="text-sm font-bold text-amber-900">أسماء سلال التصنيف (أدخل اسماً لسلتين أو ثلاث سلال):</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="text" id="editor-cat-1" placeholder="السلة الأولى (إلزامي)" class="px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold text-sm" />
+            <input type="text" id="editor-cat-2" placeholder="السلة الثانية (إلزامي)" class="px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold text-sm" />
+            <input type="text" id="editor-cat-3" placeholder="السلة الثالثة (اختياري)" class="px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold text-sm" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <h4 class="font-bold text-slate-800 text-base">أسئلة وعناصر اللعبة:</h4>
+          <button type="button" onclick="addEditorQuestionItem()" class="bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold px-3.5 py-1.5 rounded-xl text-sm flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i>
+            <span>إضافة سؤال جديد</span>
+          </button>
+        </div>
+
+        <div id="editor-questions-list" class="space-y-3">
+          <!-- يتم حقن عناصر الأسئلة هنا -->
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-4 border-t border-slate-100 mt-4 shrink-0">
+        <button type="button" onclick="saveGameFromEditor()" class="flex-1 btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-2xl text-base flex items-center justify-center gap-2">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>حفظ اللعبة في المكتبة</span>
+        </button>
+        <button type="button" onclick="closeGameEditor()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl text-base transition">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- نافذة (Modal) إرشادات تثبيت التطبيق على الأجهزة           -->
+  <!-- ========================================================= -->
+  <div id="install-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-pop my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-600 to-teal-600 text-white flex items-center justify-center text-xl shadow">
+            <i class="fa-solid fa-download"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">تثبيت التطبيق على جهازك</h3>
+            <p class="text-xs text-slate-500 font-medium">تطبيق الألعاب التعليمية مع أستاذ وائل</p>
+          </div>
+        </div>
+        <button onclick="closeInstallModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-sm sm:text-base text-slate-600 mb-4 leading-relaxed">
+        يمكنك إضافة التطبيق إلى شاشتك الرئيسية ليفتح كتطبيق مستقل وسريع بضغطة واحدة حسب نوع جهازك:
+      </p>
+
+      <div class="space-y-3 mb-6">
+        <!-- أندرويد -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0 mt-0.5">
+            <i class="fa-brands fa-android"></i>
+          </div>
+          <div class="text-sm">
+            <div class="font-bold text-emerald-950 mb-0.5">هواتف وأجهزة أندرويد (Chrome):</div>
+            <p class="text-emerald-900/80 leading-relaxed">
+              اضغط على قائمة النقاط الثلاث <strong class="px-1.5 py-0.5 bg-white rounded border border-emerald-200">⋮</strong> في أعلى المتصفح، ثم اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- آيفون وآيباد -->
+        <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3.5 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center text-lg shrink-0 mt-0.5">
+            <i class="fa-brands fa-apple"></i>
+          </div>
+          <div class="text-sm">
+            <div class="font-bold text-sky-950 mb-0.5">أجهزة آيفون وآيباد (Safari):</div>
+            <p class="text-sky-900/80 leading-relaxed">
+              اضغط على زر المشاركة <strong class="px-1.5 py-0.5 bg-white rounded border border-sky-200"><i class="fa-solid fa-arrow-up-from-bracket"></i></strong> في شريط المتصفح، ثم مرّر للأسفل واختر <strong>«إضافة إلى الصفحة الرئيسية»</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- الكمبيوتر -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-slate-800 text-white flex items-center justify-center text-base shrink-0 mt-0.5">
+            <i class="fa-solid fa-laptop"></i>
+          </div>
+          <div class="text-sm">
+            <div class="font-bold text-slate-900 mb-0.5">أجهزة الكمبيوتر (Chrome / Edge):</div>
+            <p class="text-slate-600 leading-relaxed">
+              اضغط على أيقونة التثبيت <strong class="px-1.5 py-0.5 bg-white rounded border border-slate-200"><i class="fa-solid fa-desktop"></i></strong> في شريط العنوان بالأعلى، ثم اضغط <strong>«تثبيت»</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5">
+        <button type="button" onclick="copyAppUrl()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-link"></i>
+          <span>نسخ رابط التطبيق</span>
+        </button>
+        <button type="button" onclick="closeInstallModal()" class="flex-1 btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-2xl text-sm">
+          فهمت، شكراً
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- البرمجة والتكامل السحابي (Firebase + Web Audio + Logic)   -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // ⚡ إعداد الربط السحابي (Firebase) لتشغيل البث المباشر على GitHub ⚡
+    // مشروع Firebase المربوط: wael-games (جاهز للبث المباشر على GitHub)
+    // =========================================================================
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBuDTmZoN5JVikfycyJMJP4btXGt1r4bAk",
+      authDomain: "wael-games.firebaseapp.com",
+      projectId: "wael-games",
+      storageBucket: "wael-games.firebasestorage.app",
+      messagingSenderId: "182307924693",
+      appId: "1:182307924693:web:55d534978161b0b7e6d05c",
+      measurementId: "G-YSR8S1YWWV"
+    };
+
+    // ---------------------------------------------------------
+    // 1. تهيئة Firebase والمصادقة التلقائية في الخلفية
+    // ---------------------------------------------------------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'abtal-lughati-wael';
+    let envFirebaseConfig = null;
+    try {
+      envFirebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    } catch (e) {
+      console.error("Config parse error:", e);
+    }
+
+    // استخدام إعدادات المعاينة داخل المنصة، واستخدام مشروعك wael-games تلقائياً عند الرفع على GitHub
+    const usingEnvConfig = Boolean(envFirebaseConfig && envFirebaseConfig.apiKey);
+    const firebaseConfig = usingEnvConfig ? envFirebaseConfig : MANUAL_FIREBASE_CONFIG;
+
+    let app = null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudReady = false;
+
+    // ---------------------------------------------------------
+    // 2. حالة التطبيق العامة (Global State)
+    // ---------------------------------------------------------
+    const state = {
+      role: null, // 'teacher' | 'student' | null
+      student: null, // { id, name, pin }
+      teacherPin: '1952',
+      students: [], // قائمة الطلاب
+      games: [], // مكتبة ألعاب المعلم
+      activeSession: null, // الجلسة النشطة حالياً أو الأخيرة
+      sessionsHistory: [], // سجل الجولات المرسلة
+      submissions: [], // إجابات الطلاب في الجلسات (تُحمّل للمعلم فقط لتخفيف الحمل على الطلاب)
+      studentOwnSubmission: null, // نتيجة الطالب الحالي فقط
+      soundEnabled: true,
+
+      // ترقيم الصفحات والبحث لتسريع العرض عند وجود 50-200+ طالب
+      studentSearchQuery: '',
+      studentsPage: 1,
+      studentsPageSize: 30,
+
+      leaderboardSearchQuery: '',
+      leaderboardStatusFilter: 'all',
+      leaderboardPage: 1,
+      leaderboardPageSize: 30,
+
+      // حالة اللعب الحالية للطالب
+      playingSessionId: null,
+      renderedQuestionKey: null,
+      currentQIndex: 0,
+      studentScore: 0,
+      questionLocked: false,
+      gameStartTimeMs: null,
+      studentFinishedLocal: false
+    };
+
+    let teacherSubmissionsUnsub = null;
+    let studentOwnSubUnsub = null;
+    let studentOwnSubSessionId = null;
+    let leaderboardDebounceTimer = null;
+
+    function scheduleTeacherLeaderboardRender() {
+      if (state.role !== 'teacher') return;
+      if (leaderboardDebounceTimer) clearTimeout(leaderboardDebounceTimer);
+      leaderboardDebounceTimer = setTimeout(() => {
+        renderLeaderboard();
+      }, 250);
+    }
+
+    // ---------------------------------------------------------
+    // 3. محرك المؤثرات الصوتية المدمج (Web Audio API)
+    // ---------------------------------------------------------
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    window.playSound = function(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.07);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'correct') {
+          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.18, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.26);
+          });
+        } else if (type === 'wrong') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.28);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else if (type === 'tick') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'win') {
+          const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+          fanfare.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + times[i]);
+            gain.gain.setValueAtTime(0.2, now + times[i]);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + times[i]);
+            osc.stop(now + times[i] + 0.36);
+          });
+        }
+      } catch (e) {
+        // تجاهل أخطاء الصوت في حال عدم تفاعل المستخدم بعد
+      }
+    };
+
+    window.toggleSound = function() {
+      state.soundEnabled = !state.soundEnabled;
+      const icon = document.getElementById('sound-icon');
+      icon.className = state.soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-rose-200';
+      if (state.soundEnabled) playSound('click');
+      showToast(state.soundEnabled ? 'تم تشغيل المؤثرات الصوتية 🔊' : 'تم كتم الصوت 🔇', 'info');
+    };
+
+    // ---------------------------------------------------------
+    // 4. نظام الإشعارات والتأكيد المخصص (بديل alert / confirm)
+    // ---------------------------------------------------------
+    window.showToast = function(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 border-emerald-300 text-white',
+        error: 'bg-rose-600 border-rose-300 text-white',
+        warning: 'bg-amber-500 border-amber-200 text-slate-900',
+        info: 'bg-sky-600 border-sky-300 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border-2 font-bold text-base sm:text-lg animate-pop ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-xl"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    };
+
+    window.showConfirm = function(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const yesBtn = document.getElementById('confirm-yes');
+        const noBtn = document.getElementById('confirm-no');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          yesBtn.onclick = null;
+          noBtn.onclick = null;
+          resolve(result);
+        };
+
+        yesBtn.onclick = () => { playSound('click'); cleanup(true); };
+        noBtn.onclick = () => { playSound('click'); cleanup(false); };
+      });
+    };
+
+    // ---------------------------------------------------------
+    // 5. الألعاب النموذجية الثلاث الجاهزة لمادة لغتي
+    // ---------------------------------------------------------
+    function getDefaultSampleGames() {
+      return [
+        {
+          id: 'sample_game_1',
+          title: 'تحدي التاء المربوطة والمفتوحة والهاء',
+          type: 'sorting',
+          description: 'صنّف الكلمات المشكولة إلى السلة الصحيحة حسب الحرف الأخير في الكلمة',
+          categories: ['تاء مربوطة (ـة / ة)', 'تاء مفتوحة (ت)', 'هاء آخر الكلمة (ـه / ه)'],
+          questions: [
+            { text: 'مَدْرَسَةٌ', categoryIndex: 0 },
+            { text: 'بَيْتٌ', categoryIndex: 1 },
+            { text: 'مِيَاهٌ', categoryIndex: 2 },
+            { text: 'حَدِيقَةٌ', categoryIndex: 0 },
+            { text: 'بَنَاتٌ', categoryIndex: 1 },
+            { text: 'وَجْهٌ', categoryIndex: 2 }
+          ],
+          createdAt: 1700000001000
+        },
+        {
+          id: 'sample_game_2',
+          title: 'أبطال المدود والتنوين',
+          type: 'mcq',
+          description: 'اختر الإجابة الصحيحة لمهارات حروف المد وأنواع التنوين',
+          questions: [
+            {
+              prompt: 'مَا نَوْعُ الْمَدِّ فِي كَلِمَةِ: «عُصْفُورٌ»؟',
+              options: ['مَدٌّ بِالْوَاوِ', 'مَدٌّ بِالْأَلِفِ', 'مَدٌّ بِالْيَاءِ'],
+              correctIndex: 0
+            },
+            {
+              prompt: 'الْكَلِمَةُ الَّتِي تَحْتَوِي عَلَى تَنْوِينِ فَتْحٍ صَحِيحٍ هِيَ:',
+              options: ['كِتَابً', 'كِتَابًا', 'كِتَابٍ'],
+              correctIndex: 1
+            },
+            {
+              prompt: 'مَا الْحَرْفُ الْمَمْدُودُ فِي كَلِمَةِ: «سَمَاءٌ»؟',
+              options: ['السِّينُ (سَ)', 'الْهَمْزَةُ (ءٌ)', 'الْمِيمُ (مَا)'],
+              correctIndex: 2
+            },
+            {
+              prompt: 'مَا نَوْعُ التَّنْوِينِ فِي كَلِمَةِ: «قَلَمٍ»؟',
+              options: ['تَنْوِينُ كَسْرٍ', 'تَنْوِينُ ضَمٍّ', 'تَنْوِينُ فَتْحٍ'],
+              correctIndex: 0
+            },
+            {
+              prompt: 'الْكَلِمَةُ الَّتِي تَحْتَوِي عَلَى مَدٍّ بِالْيَاءِ هِيَ:',
+              options: ['بَيْتٌ', 'سَعِيدٌ', 'يَلْعَبُ'],
+              correctIndex: 1
+            }
+          ],
+          createdAt: 1700000002000
+        },
+        {
+          id: 'sample_game_3',
+          title: 'مهارات السكون والشدة',
+          type: 'missing',
+          description: 'أكمل الكلمة بالحرف المضعّف (المشدد) أو الساكن الصحيح',
+          questions: [
+            {
+              wordBefore: 'مُعَـ',
+              wordAfter: 'ـمٌ',
+              hint: 'الشخص الذي يعلّمنا في المدرسة',
+              options: ['لِّ', 'لْ', 'لُ'],
+              correctIndex: 0
+            },
+            {
+              wordBefore: 'يَكْـ',
+              wordAfter: 'ـبُ',
+              hint: 'حرف ساكن: الطالب ... الدرس',
+              options: ['تُ', 'تْ', 'تِّ'],
+              correctIndex: 0
+            },
+            {
+              wordBefore: 'الـ',
+              wordAfter: 'ـمْسُ',
+              hint: 'لام شمسية وحرف مشدد',
+              options: ['شَّ', 'شْ', 'شَ'],
+              correctIndex: 0
+            },
+            {
+              wordBefore: 'مَـ',
+              wordAfter: 'ـرَسَةٌ',
+              hint: 'حرف الدال الساكن',
+              options: ['دْ', 'دَّ', 'دُ'],
+              correctIndex: 0
+            },
+            {
+              wordBefore: 'تُـ',
+              wordAfter: 'ـاحٌ',
+              hint: 'فاكهة لذيذة بحرف مشدد',
+              options: ['فَّ', 'فْ', 'فَ'],
+              correctIndex: 0
+            }
+          ],
+          createdAt: 1700000003000
+        }
+      ];
+    }
+
+    // ---------------------------------------------------------
+    // 6. الاتصال بـ Firestore والمزامنة الفورية (onSnapshot)
+    // ---------------------------------------------------------
+    function publicCol(colName) {
+      return collection(db, 'artifacts', appId, 'public', 'data', colName);
+    }
+    function publicDoc(colName, docId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+    }
+
+    async function initFirebaseAndSync() {
+      const syncDot = document.getElementById('sync-dot');
+      const syncText = document.getElementById('sync-text');
+
+      if (!firebaseConfig) {
+        syncDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+        syncText.textContent = 'وضع محلي تجريبي';
+        state.games = getDefaultSampleGames();
+        return;
+      }
+
+      if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+        syncDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        syncText.textContent = 'افتح الرابط عبر GitHub';
+        state.games = getDefaultSampleGames();
+        return;
+      }
+
+      try {
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // RULE 3: Auth Before Queries
+        if (usingEnvConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          try {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } catch (tokenErr) {
+            await signInAnonymously(auth);
+          }
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        isCloudReady = true;
+        syncDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        syncText.textContent = 'متصل سحابياً ⚡';
+
+        // 1. الاستماع لإعدادات المعلم (الرمز السري وتهيئة الألعاب الافتراضية مرة واحدة)
+        const configRef = publicDoc('settings', 'teacher_config');
+        onSnapshot(configRef, async (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data.teacherPin) state.teacherPin = String(data.teacherPin);
+          } else {
+            // تهيئة أولية لمرة واحدة
+            await setDoc(configRef, {
+              teacherPin: '1952',
+              initializedSamples: true,
+              updatedAt: Date.now()
+            });
+            const defaults = getDefaultSampleGames();
+            for (const g of defaults) {
+              await setDoc(publicDoc('games', g.id), g);
+            }
+          }
+        }, (err) => console.error('Settings sync error:', err));
+
+        // 2. الاستماع الفوري لقائمة الطلاب
+        onSnapshot(publicCol('students'), (snapshot) => {
+          const list = [];
+          snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          state.students = list;
+          renderStudentsTable();
+          updateTeacherKPIs();
+          updateLiveBannerStats();
+          if (state.role === 'teacher') renderLeaderboard();
+        }, (err) => console.error('Students sync error:', err));
+
+        // 3. الاستماع الفوري لمكتبة ألعاب المعلم
+        onSnapshot(publicCol('games'), (snapshot) => {
+          const list = [];
+          snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.games = list;
+          renderGamesLibrary();
+          updateTeacherKPIs();
+        }, (err) => console.error('Games sync error:', err));
+
+        // 4. الاستماع الفوري لحالة اللعبة النشطة وسجل الجولات
+        onSnapshot(publicCol('sessions'), (snapshot) => {
+          const list = [];
+          snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+          state.sessionsHistory = list;
+
+          // البحث عن الجلسة النشطة حالياً
+          const active = list.find((s) => s.status === 'active') || null;
+          state.activeSession = active;
+
+          updateTeacherKPIs();
+          updateTeacherLiveBanner();
+          updateResultsSessionDropdown();
+
+          // تحديث شاشة الطالب فوراً عند إطلاق أو إنهاء اللعبة!
+          if (state.role === 'student') {
+            attachStudentOwnSubmissionListener();
+            syncStudentGameScreen();
+          }
+        }, (err) => console.error('Sessions sync error:', err));
+
+      } catch (error) {
+        console.error('Firebase init error:', error);
+        syncDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+        syncText.textContent = 'تعذر الاتصال السحابي';
+        state.games = getDefaultSampleGames();
+        showToast('تعذر الاتصال السحابي حالياً، تأكد من فتح الرابط عبر الإنترنت', 'error');
+      }
+    }
+
+    // تفعيل مستمع الإجابات الكامل للمعلم فقط (مع تخفيف الضغط عند وجود 50+ طالب)
+    function attachTeacherSubmissionsListener() {
+      if (!isCloudReady || teacherSubmissionsUnsub) return;
+      teacherSubmissionsUnsub = onSnapshot(publicCol('submissions'), (snapshot) => {
+        const list = [];
+        snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        state.submissions = list;
+        updateLiveBannerStats();
+        scheduleTeacherLeaderboardRender();
+      }, (err) => console.error('Teacher submissions sync error:', err));
+    }
+
+    // تفعيل مستمع نتيجة الطالب الحالي فقط (لتقليل استهلاك البيانات والذاكرة بنسبة 98%)
+    function attachStudentOwnSubmissionListener() {
+      if (!isCloudReady || state.role !== 'student' || !state.student) return;
+      const active = state.activeSession;
+      if (!active) {
+        if (studentOwnSubUnsub) {
+          studentOwnSubUnsub();
+          studentOwnSubUnsub = null;
+          studentOwnSubSessionId = null;
+        }
+        state.studentOwnSubmission = null;
+        return;
+      }
+
+      if (studentOwnSubSessionId === active.id && studentOwnSubUnsub) return;
+
+      if (studentOwnSubUnsub) studentOwnSubUnsub();
+      studentOwnSubSessionId = active.id;
+      state.studentOwnSubmission = null;
+
+      const subDocRef = publicDoc('submissions', `${active.id}_${state.student.id}`);
+      studentOwnSubUnsub = onSnapshot(subDocRef, (snap) => {
+        state.studentOwnSubmission = snap.exists() ? { id: snap.id, ...snap.data() } : null;
+        syncStudentGameScreen();
+      }, (err) => console.error('Student sub sync error:', err));
+    }
+
+    // ---------------------------------------------------------
+    // 7. منطق شاشة الدخول والصلاحيات الصارمة
+    // ---------------------------------------------------------
+    window.appendStudentPin = function(digit) {
+      playSound('click');
+      const input = document.getElementById('student-pin-input');
+      if (input.value.length < 4) {
+        input.value += digit;
+      }
+    };
+
+    window.clearStudentPin = function() {
+      playSound('click');
+      const input = document.getElementById('student-pin-input');
+      input.value = input.value.slice(0, -1);
+    };
+
+    window.handleStudentLogin = function(e) {
+      e.preventDefault();
+      playSound('click');
+      const pin = document.getElementById('student-pin-input').value.trim();
+      if (pin.length !== 4) {
+        showToast('يرجى إدخال الرقم السري المكون من 4 أرقام', 'warning');
+        return;
+      }
+
+      const matchedStudent = state.students.find((s) => String(s.pin) === pin);
+      if (!matchedStudent) {
+        playSound('wrong');
+        const input = document.getElementById('student-pin-input');
+        input.classList.add('animate-shake', 'border-rose-500');
+        setTimeout(() => input.classList.remove('animate-shake', 'border-rose-500'), 500);
+        showToast('الرقم السري غير صحيح! تأكد من الرقم المعطى لك من الأستاذ وائل', 'error');
+        return;
+      }
+
+      // نجاح دخول الطالب
+      playSound('correct');
+      state.role = 'student';
+      state.student = matchedStudent;
+      state.renderedQuestionKey = null;
+
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-teacher').classList.add('hidden');
+      document.getElementById('view-student').classList.remove('hidden');
+
+      const logoutBtn = document.getElementById('logout-btn');
+      logoutBtn.classList.remove('hidden');
+      logoutBtn.classList.add('flex');
+
+      document.getElementById('student-display-name').textContent = matchedStudent.name;
+      document.getElementById('student-pin-input').value = '';
+
+      attachStudentOwnSubmissionListener();
+      showToast(`أهلاً بك يا بطل: ${matchedStudent.name} 🌟`, 'success');
+      syncStudentGameScreen();
+    };
+
+    window.handleTeacherLogin = function() {
+      playSound('click');
+      const enteredPin = document.getElementById('teacher-pin-input').value.trim();
+      if (enteredPin === state.teacherPin) {
+        playSound('correct');
+        state.role = 'teacher';
+        state.student = null;
+
+        document.getElementById('view-login').classList.add('hidden');
+        document.getElementById('view-student').classList.add('hidden');
+        document.getElementById('view-teacher').classList.remove('hidden');
+
+        const logoutBtn = document.getElementById('logout-btn');
+        logoutBtn.classList.remove('hidden');
+        logoutBtn.classList.add('flex');
+
+        document.getElementById('teacher-pin-input').value = '';
+        attachTeacherSubmissionsListener();
+        renderGamesLibrary();
+        renderStudentsTable();
+        updateTeacherKPIs();
+        updateResultsSessionDropdown();
+        renderLeaderboard();
+        showToast('أهلاً بك أستاذ وائل في لوحة التحكم 👨‍🏫', 'success');
+      } else {
+        playSound('wrong');
+        const input = document.getElementById('teacher-pin-input');
+        input.classList.add('animate-shake', 'border-rose-500');
+        setTimeout(() => input.classList.remove('animate-shake', 'border-rose-500'), 500);
+        showToast('الرمز السري للمعلم غير صحيح', 'error');
+      }
+    };
+
+    window.logoutUser = function() {
+      playSound('click');
+      state.role = null;
+      state.student = null;
+      state.playingSessionId = null;
+      state.renderedQuestionKey = null;
+      state.studentOwnSubmission = null;
+      if (studentOwnSubUnsub) {
+        studentOwnSubUnsub();
+        studentOwnSubUnsub = null;
+        studentOwnSubSessionId = null;
+      }
+
+      document.getElementById('view-teacher').classList.add('hidden');
+      document.getElementById('view-student').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+
+      const logoutBtn = document.getElementById('logout-btn');
+      logoutBtn.classList.add('hidden');
+      logoutBtn.classList.remove('flex');
+    };
+
+    // ---------------------------------------------------------
+    // 8. تبويبات لوحة المعلم وإعداداتها
+    // ---------------------------------------------------------
+    window.switchTeacherTab = function(tabName) {
+      playSound('click');
+      ['games', 'students', 'results', 'settings'].forEach((t) => {
+        const panel = document.getElementById(`teacher-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 transition bg-sky-600 text-white shadow';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100';
+        }
+      });
+
+      if (tabName === 'results') {
+        updateResultsSessionDropdown();
+        renderLeaderboard();
+      }
+    };
+
+    window.updateTeacherPin = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const newPin = document.getElementById('new-teacher-pin-input').value.trim();
+      if (!/^\d{4,8}$/.test(newPin)) {
+        showToast('يجب أن يتكون الرمز من 4 إلى 8 أرقام فقط', 'warning');
+        return;
+      }
+      try {
+        await setDoc(publicDoc('settings', 'teacher_config'), {
+          teacherPin: newPin,
+          updatedAt: Date.now()
+        }, { merge: true });
+        state.teacherPin = newPin;
+        document.getElementById('new-teacher-pin-input').value = '';
+        playSound('correct');
+        showToast('تم تحديث الرمز السري للمعلم بنجاح', 'success');
+      } catch (err) {
+        showToast('حدث خطأ أثناء حفظ الرمز السري', 'error');
+      }
+    };
+
+    window.restoreDefaultGames = async function() {
+      if (!currentUser) return;
+      playSound('click');
+      const defaults = getDefaultSampleGames();
+      for (const g of defaults) {
+        await setDoc(publicDoc('games', g.id), g);
+      }
+      showToast('تمت استعادة الألعاب النموذجية الثلاث بنجاح', 'success');
+    };
+
+    // ---------------------------------------------------------
+    // 9. إدارة الطلاب والأرقام السرية (فردي + دفعة واحدة)
+    // ---------------------------------------------------------
+    function generateUniquePin(existingPinsSet) {
+      let pin;
+      let attempts = 0;
+      do {
+        pin = String(Math.floor(1000 + Math.random() * 9000));
+        attempts++;
+      } while (existingPinsSet.has(pin) && attempts < 5000);
+      existingPinsSet.add(pin);
+      return pin;
+    }
+
+    window.fillRandomStudentPin = function() {
+      playSound('click');
+      const existing = new Set(state.students.map((s) => String(s.pin)));
+      document.getElementById('new-student-pin').value = generateUniquePin(existing);
+    };
+
+    window.addSingleStudent = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const nameInput = document.getElementById('new-student-name');
+      const pinInput = document.getElementById('new-student-pin');
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      const existingPins = new Set(state.students.map((s) => String(s.pin)));
+      let pin = pinInput.value.trim();
+
+      if (pin) {
+        if (!/^\d{4}$/.test(pin)) {
+          showToast('الرقم السري يجب أن يتكون من 4 أرقام', 'warning');
+          return;
+        }
+        if (existingPins.has(pin)) {
+          showToast('هذا الرقم السري مستخدم لطالب آخر، اختر رقماً مختلفاً', 'error');
+          return;
+        }
+      } else {
+        pin = generateUniquePin(existingPins);
+      }
+
+      const id = 'stu_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      try {
+        await setDoc(publicDoc('students', id), {
+          name,
+          pin,
+          createdAt: Date.now()
+        });
+        nameInput.value = '';
+        pinInput.value = '';
+        playSound('correct');
+        showToast(`تمت إضافة الطالب (${name}) برقم سري: ${pin}`, 'success');
+      } catch (err) {
+        showToast('تعذر إضافة الطالب', 'error');
+      }
+    };
+
+    window.addBulkStudents = async function() {
+      if (!currentUser) return;
+      const textarea = document.getElementById('bulk-students-textarea');
+      const btn = document.getElementById('bulk-add-btn');
+      const lines = textarea.value
+        .split('\n')
+        .map((line) => line.replace(/^[\d٠-٩]+[\s\.\-\)\/]+/, '').trim())
+        .filter((line) => line.length > 0);
+
+      if (lines.length === 0) {
+        showToast('يرجى لصق أو كتابة أسماء الطلاب أولاً (كل اسم في سطر)', 'warning');
+        return;
+      }
+
+      const existingPins = new Set(state.students.map((s) => String(s.pin)));
+      const baseTime = Date.now();
+      btn.disabled = true;
+
+      try {
+        // استخدام الكتابة الدفعية (Batch) لإضافة 50-200+ طالب في جزء من الثانية
+        const chunkSize = 400;
+        for (let start = 0; start < lines.length; start += chunkSize) {
+          const chunk = lines.slice(start, start + chunkSize);
+          const batch = writeBatch(db);
+          chunk.forEach((studentName, idx) => {
+            const globalIdx = start + idx;
+            const pin = generateUniquePin(existingPins);
+            const id = `stu_${baseTime}_${globalIdx}_${Math.floor(Math.random() * 1000)}`;
+            batch.set(publicDoc('students', id), {
+              name: studentName,
+              pin,
+              createdAt: baseTime + globalIdx
+            });
+          });
+          await batch.commit();
+        }
+
+        textarea.value = '';
+        state.studentsPage = 1;
+        playSound('correct');
+        showToast(`تمت إضافة ${lines.length} طالب وتوليد أرقامهم السرية دفعة واحدة بنجاح 🎉`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء إضافة القائمة', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.deleteStudent = async function(studentId, studentName) {
+      if (!currentUser) return;
+      const ok = await showConfirm('حذف طالب', `هل أنت متأكد من حذف الطالب «${studentName}» من القائمة؟`);
+      if (!ok) return;
+      try {
+        await deleteDoc(publicDoc('students', studentId));
+        showToast('تم حذف الطالب بنجاح', 'info');
+      } catch (err) {
+        showToast('تعذر حذف الطالب', 'error');
+      }
+    };
+
+    window.confirmDeleteAllStudents = async function() {
+      if (!currentUser || state.students.length === 0) return;
+      const ok = await showConfirm('حذف جميع الطلاب', 'هل أنت متأكد من حذف قائمة جميع الطلاب بالكامل؟ لا يمكن التراجع عن هذا الإجراء.');
+      if (!ok) return;
+      try {
+        const chunkSize = 400;
+        for (let start = 0; start < state.students.length; start += chunkSize) {
+          const chunk = state.students.slice(start, start + chunkSize);
+          const batch = writeBatch(db);
+          chunk.forEach((s) => batch.delete(publicDoc('students', s.id)));
+          await batch.commit();
+        }
+        state.studentsPage = 1;
+        showToast('تم حذف جميع الطلاب بنجاح', 'info');
+      } catch (err) {
+        showToast('حدث خطأ أثناء الحذف', 'error');
+      }
+    };
+
+    window.copyStudentsList = function() {
+      playSound('click');
+      if (state.students.length === 0) {
+        showToast('لا يوجد طلاب مسجلون لنسخهم', 'warning');
+        return;
+      }
+      const lines = ['📚 تطبيق الألعاب التعليمية مع أستاذ وائل (الأسماء والأرقام السرية):', '-----------------------------------'];
+      state.students.forEach((s, idx) => {
+        lines.push(`${idx + 1}. ${s.name}  🔑 الرقم السري: [ ${s.pin} ]`);
+      });
+      copyTextToClipboard(lines.join('\n'), 'تم نسخ قائمة الأسماء والأرقام السرية بنجاح 📋');
+    };
+
+    window.handleStudentSearch = function(val) {
+      state.studentSearchQuery = val.trim().toLowerCase();
+      state.studentsPage = 1;
+      renderStudentsTable();
+    };
+
+    window.changeStudentsPage = function(delta) {
+      playSound('click');
+      state.studentsPage += delta;
+      renderStudentsTable();
+    };
+
+    function renderStudentsTable() {
+      const tbody = document.getElementById('students-table-body');
+      const countBadge = document.getElementById('students-count-badge');
+      const totalLabel = document.getElementById('total-students-label');
+      const paginationEl = document.getElementById('students-pagination');
+
+      countBadge.textContent = state.students.length;
+      totalLabel.textContent = state.students.length;
+
+      if (state.students.length === 0) {
+        if (paginationEl) paginationEl.classList.add('hidden');
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="p-8 text-center text-slate-400">
+              <i class="fa-solid fa-user-slash text-4xl mb-2 block"></i>
+              لا يوجد طلاب مسجلون بعد. أضف طلابك من النماذج أعلاه.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const filtered = state.studentSearchQuery
+        ? state.students.filter((s) =>
+            (s.name || '').toLowerCase().includes(state.studentSearchQuery) ||
+            String(s.pin || '').includes(state.studentSearchQuery)
+          )
+        : state.students;
+
+      if (filtered.length === 0) {
+        if (paginationEl) paginationEl.classList.add('hidden');
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="p-8 text-center text-slate-400">
+              لا توجد نتائج مطابقة للبحث «${escapeHtml(state.studentSearchQuery)}»
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / state.studentsPageSize));
+      if (state.studentsPage > totalPages) state.studentsPage = totalPages;
+      if (state.studentsPage < 1) state.studentsPage = 1;
+
+      const startIdx = (state.studentsPage - 1) * state.studentsPageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + state.studentsPageSize);
+
+      if (paginationEl) {
+        if (filtered.length > state.studentsPageSize) {
+          paginationEl.classList.remove('hidden');
+          document.getElementById('students-page-info').textContent =
+            `عرض ${startIdx + 1} - ${Math.min(startIdx + state.studentsPageSize, filtered.length)} من أصل ${filtered.length} طالب (صفحة ${state.studentsPage} من ${totalPages})`;
+          document.getElementById('students-prev-btn').disabled = state.studentsPage <= 1;
+          document.getElementById('students-next-btn').disabled = state.studentsPage >= totalPages;
+        } else {
+          paginationEl.classList.add('hidden');
+        }
+      }
+
+      tbody.innerHTML = pageItems.map((s, idx) => {
+        const displayNum = startIdx + idx + 1;
+        const initial = (s.name || 'ط').trim().charAt(0);
+        return `
+        <tr class="perf-row hover:bg-slate-50/90 transition">
+          <td class="p-3.5 font-semibold text-slate-400">${displayNum}</td>
+          <td class="p-3.5">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-sky-100 text-sky-700 font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(initial)}</span>
+              <span class="font-bold text-slate-800">${escapeHtml(s.name)}</span>
+            </div>
+          </td>
+          <td class="p-3.5 text-center">
+            <button onclick="copySingleStudentPin('${escapeHtml(s.name)}', '${escapeHtml(String(s.pin))}')" title="اضغط لنسخ رقم الطالب" class="inline-flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-mono font-bold text-lg px-4 py-1 rounded-xl tracking-widest transition">
+              <span>${escapeHtml(String(s.pin))}</span>
+              <i class="fa-regular fa-copy text-xs text-amber-600"></i>
+            </button>
+          </td>
+          <td class="p-3.5 text-center">
+            <button onclick="deleteStudent('${s.id}', '${escapeHtml(s.name)}')" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 px-3 py-1.5 rounded-xl text-xs font-bold transition" title="حذف الطالب">
+              <i class="fa-solid fa-trash ml-1"></i> حذف
+            </button>
+          </td>
+        </tr>
+      `}).join('');
+    }
+
+    window.copySingleStudentPin = function(name, pin) {
+      playSound('click');
+      copyTextToClipboard(`الطالب: ${name} | الرقم السري: ${pin}`, `تم نسخ رقم الطالب (${name}): ${pin}`);
+    };
+
+    function updateTeacherKPIs() {
+      const gEl = document.getElementById('kpi-games-count');
+      const sEl = document.getElementById('kpi-students-count');
+      const sesEl = document.getElementById('kpi-sessions-count');
+      const liveEl = document.getElementById('kpi-live-status');
+      if (gEl) gEl.textContent = state.games.length;
+      if (sEl) sEl.textContent = state.students.length;
+      if (sesEl) sesEl.textContent = state.sessionsHistory.length;
+      if (liveEl) {
+        if (state.activeSession && state.activeSession.status === 'active') {
+          liveEl.innerHTML = `<span class="text-emerald-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> نشط الآن</span>`;
+        } else {
+          liveEl.textContent = 'بانتظار الإرسال';
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 10. مكتبة الألعاب ومُنشئ الألعاب التفاعلية
+    // ---------------------------------------------------------
+    const gameTypeMeta = {
+      mcq: { label: 'اختيار من متعدد', icon: 'fa-list-check', color: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'from-sky-500 to-blue-600' },
+      sorting: { label: 'سلال التصنيف الذكية', icon: 'fa-boxes-stacked', color: 'bg-amber-50 text-amber-800 border-amber-200', accent: 'from-amber-500 to-orange-500' },
+      missing: { label: 'أكمل الحرف / الحركة', icon: 'fa-puzzle-piece', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', accent: 'from-emerald-500 to-teal-600' }
+    };
+
+    function renderGamesLibrary() {
+      const grid = document.getElementById('games-library-grid');
+      if (state.games.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full pro-card rounded-3xl p-10 text-center border-2 border-dashed border-slate-300">
+            <div class="text-5xl mb-3">🎮</div>
+            <h4 class="text-xl font-bold text-slate-800 mb-2">مكتبة الألعاب فارغة حالياً</h4>
+            <p class="text-slate-500 mb-4 text-sm sm:text-base">اضغط على «إنشاء لعبة جديدة» لبناء تحدٍ لغوي رائع لطلابك</p>
+            <button onclick="openGameEditor()" class="btn-3d bg-sky-600 text-white font-bold px-6 py-3 rounded-2xl text-base">
+              إنشاء أول لعبة الآن
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = state.games.map((game) => {
+        const meta = gameTypeMeta[game.type] || gameTypeMeta.mcq;
+        const qCount = (game.questions || []).length;
+        const isCurrentlyActive = state.activeSession && state.activeSession.gameId === game.id && state.activeSession.status === 'active';
+
+        return `
+          <div class="pro-card rounded-3xl overflow-hidden ${isCurrentlyActive ? 'ring-2 ring-emerald-500 border-emerald-400' : ''} flex flex-col justify-between transition hover:shadow-xl">
+            <div class="h-1.5 bg-gradient-to-l ${meta.accent}"></div>
+            <div class="p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${meta.color}">
+                    <i class="fa-solid ${meta.icon}"></i>
+                    <span>${meta.label}</span>
+                  </span>
+                  <span class="text-xs font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">
+                    ${qCount} أسئلة
+                  </span>
+                </div>
+
+                <h4 class="text-lg sm:text-xl font-bold text-slate-900 mb-2 leading-snug">${escapeHtml(game.title)}</h4>
+                <p class="text-sm text-slate-500 mb-5 line-clamp-2 leading-relaxed">${escapeHtml(game.description || 'تحدي لغوي تفاعلي لتعزيز مهارات لغتي')}</p>
+              </div>
+
+              <div class="space-y-2.5 pt-4 border-t border-slate-100">
+                <button
+                  onclick="openLaunchModal('${game.id}')"
+                  class="w-full btn-3d bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3 px-4 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2"
+                >
+                  <span>إرسال اللعبة للطلاب الآن</span>
+                  <span>🚀</span>
+                </button>
+
+                <div class="flex gap-2">
+                  <button onclick="openGameEditor('${game.id}')" class="flex-1 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-bold py-2 rounded-xl text-xs sm:text-sm transition">
+                    <i class="fa-solid fa-pen-to-square ml-1"></i> تعديل اللعبة
+                  </button>
+                  <button onclick="deleteGame('${game.id}', '${escapeHtml(game.title)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition" title="حذف اللعبة">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.deleteGame = async function(gameId, gameTitle) {
+      if (!currentUser) return;
+      const ok = await showConfirm('حذف لعبة', `هل تريد حذف لعبة «${gameTitle}» من مكتبتك؟`);
+      if (!ok) return;
+      try {
+        await deleteDoc(publicDoc('games', gameId));
+        showToast('تم حذف اللعبة من المكتبة', 'info');
+      } catch (err) {
+        showToast('حدث خطأ أثناء حذف اللعبة', 'error');
+      }
+    };
+
+    // --- محرر إنشاء وتعديل الألعاب ---
+    let editingGameId = null;
+
+    window.openGameEditor = function(gameId = null) {
+      playSound('click');
+      editingGameId = gameId;
+      const modal = document.getElementById('editor-modal');
+      const titleEl = document.getElementById('editor-modal-title');
+      const nameInput = document.getElementById('editor-game-title');
+      const typeSelect = document.getElementById('editor-game-type');
+      const descInput = document.getElementById('editor-game-desc');
+      const qList = document.getElementById('editor-questions-list');
+
+      qList.innerHTML = '';
+
+      if (gameId) {
+        const game = state.games.find((g) => g.id === gameId);
+        if (!game) return;
+        titleEl.textContent = 'تعديل اللعبة التعليمية';
+        nameInput.value = game.title;
+        typeSelect.value = game.type;
+        descInput.value = game.description || '';
+        handleEditorTypeChange();
+
+        if (game.type === 'sorting' && game.categories) {
+          document.getElementById('editor-cat-1').value = game.categories[0] || '';
+          document.getElementById('editor-cat-2').value = game.categories[1] || '';
+          document.getElementById('editor-cat-3').value = game.categories[2] || '';
+        }
+
+        (game.questions || []).forEach((q) => addEditorQuestionItem(q));
+      } else {
+        titleEl.textContent = 'إنشاء لعبة تعليمية جديدة';
+        nameInput.value = '';
+        typeSelect.value = 'mcq';
+        descInput.value = '';
+        document.getElementById('editor-cat-1').value = '';
+        document.getElementById('editor-cat-2').value = '';
+        document.getElementById('editor-cat-3').value = '';
+        handleEditorTypeChange();
+        addEditorQuestionItem();
+        addEditorQuestionItem();
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeGameEditor = function() {
+      const modal = document.getElementById('editor-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.handleEditorTypeChange = function() {
+      const type = document.getElementById('editor-game-type').value;
+      const sortBox = document.getElementById('editor-sorting-categories-box');
+      if (type === 'sorting') {
+        sortBox.classList.remove('hidden');
+      } else {
+        sortBox.classList.add('hidden');
+      }
+      const qList = document.getElementById('editor-questions-list');
+      if (qList.children.length > 0 && !editingGameId) {
+        qList.innerHTML = '';
+        addEditorQuestionItem();
+        addEditorQuestionItem();
+      }
+    };
+
+    window.addEditorQuestionItem = function(existingData = null) {
+      const type = document.getElementById('editor-game-type').value;
+      const qList = document.getElementById('editor-questions-list');
+      const index = qList.children.length + 1;
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'editor-q-item bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3 relative';
+
+      if (type === 'mcq') {
+        const prompt = existingData ? existingData.prompt : '';
+        const opts = existingData ? existingData.options : ['', '', ''];
+        const correctIdx = existingData ? existingData.correctIndex : 0;
+
+        itemDiv.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sky-800">السؤال #${index} (اختيار من متعدد)</span>
+            <button type="button" onclick="this.closest('.editor-q-item').remove()" class="text-rose-600 hover:text-rose-800 text-sm font-bold">
+              <i class="fa-solid fa-trash"></i> حذف
+            </button>
+          </div>
+          <input type="text" class="q-prompt w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-lg" placeholder="اكتب نص السؤال أو الجملة المشكولة هنا..." value="${escapeHtml(prompt)}" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${[0, 1, 2].map((i) => `
+              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border ${correctIdx === i ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200'}">
+                <input type="radio" name="correct_${index}_${Date.now()}" class="q-correct-radio w-4 h-4 accent-emerald-600" ${correctIdx === i ? 'checked' : ''} title="حدد الإجابة الصحيحة" />
+                <input type="text" class="q-opt w-full outline-none font-semibold text-base" placeholder="الخيار ${i + 1}" value="${escapeHtml(opts[i] || '')}" />
+              </div>
+            `).join('')}
+          </div>
+          <p class="text-xs text-slate-500">* ضع علامة الدائرة بجانب الإجابة الصحيحة</p>
+        `;
+      } else if (type === 'sorting') {
+        const text = existingData ? existingData.text : '';
+        const catIdx = existingData ? existingData.categoryIndex : 0;
+
+        itemDiv.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-amber-800">الكلمة #${index} (للتصنيف في السلال)</span>
+            <button type="button" onclick="this.closest('.editor-q-item').remove()" class="text-rose-600 hover:text-rose-800 text-sm font-bold">
+              <i class="fa-solid fa-trash"></i> حذف
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" class="q-sort-word w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-lg" placeholder="الكلمة المشكولة (مثال: مَدْرَسَةٌ)" value="${escapeHtml(text)}" />
+            <select class="q-sort-cat w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-base">
+              <option value="0" ${catIdx === 0 ? 'selected' : ''}>تنتمي إلى: السلة الأولى</option>
+              <option value="1" ${catIdx === 1 ? 'selected' : ''}>تنتمي إلى: السلة الثانية</option>
+              <option value="2" ${catIdx === 2 ? 'selected' : ''}>تنتمي إلى: السلة الثالثة</option>
+            </select>
+          </div>
+        `;
+      } else if (type === 'missing') {
+        const before = existingData ? existingData.wordBefore : '';
+        const after = existingData ? existingData.wordAfter : '';
+        const hint = existingData ? existingData.hint : '';
+        const opts = existingData ? existingData.options : ['', '', ''];
+        const correctIdx = existingData ? existingData.correctIndex : 0;
+
+        itemDiv.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-800">الكلمة الناقصة #${index}</span>
+            <button type="button" onclick="this.closest('.editor-q-item').remove()" class="text-rose-600 hover:text-rose-800 text-sm font-bold">
+              <i class="fa-solid fa-trash"></i> حذف
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" class="q-miss-before px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-lg text-center" placeholder="بداية الكلمة (مُعَـ)" value="${escapeHtml(before)}" />
+            <div class="bg-amber-100 border-2 border-dashed border-amber-400 rounded-xl flex items-center justify-center font-bold text-amber-800">[ الحرف الناقص ]</div>
+            <input type="text" class="q-miss-after px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-lg text-center" placeholder="نهاية الكلمة (ـمٌ)" value="${escapeHtml(after)}" />
+          </div>
+          <input type="text" class="q-miss-hint w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" placeholder="تلميح مساعد للطالب (اختياري)" value="${escapeHtml(hint)}" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${[0, 1, 2].map((i) => `
+              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+                <input type="radio" name="miss_correct_${index}_${Date.now()}" class="q-correct-radio w-4 h-4 accent-emerald-600" ${correctIdx === i ? 'checked' : ''} />
+                <input type="text" class="q-opt w-full outline-none font-bold text-center text-lg" placeholder="بطاقة ${i + 1}" value="${escapeHtml(opts[i] || '')}" />
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      qList.appendChild(itemDiv);
+    };
+
+    window.saveGameFromEditor = async function() {
+      if (!currentUser) return;
+      const title = document.getElementById('editor-game-title').value.trim();
+      const type = document.getElementById('editor-game-type').value;
+      const description = document.getElementById('editor-game-desc').value.trim();
+
+      if (!title) {
+        showToast('يرجى إدخال عنوان اللعبة', 'warning');
+        return;
+      }
+
+      const itemEls = document.querySelectorAll('.editor-q-item');
+      if (itemEls.length === 0) {
+        showToast('أضف سؤالاً واحداً على الأقل للعبة', 'warning');
+        return;
+      }
+
+      const questions = [];
+      let categories = [];
+
+      if (type === 'sorting') {
+        const c1 = document.getElementById('editor-cat-1').value.trim();
+        const c2 = document.getElementById('editor-cat-2').value.trim();
+        const c3 = document.getElementById('editor-cat-3').value.trim();
+        if (!c1 || !c2) {
+          showToast('يرجى إدخال اسم السلة الأولى والسلة الثانية على الأقل', 'warning');
+          return;
+        }
+        categories = c3 ? [c1, c2, c3] : [c1, c2];
+
+        for (const el of itemEls) {
+          const text = el.querySelector('.q-sort-word').value.trim();
+          const catIdx = parseInt(el.querySelector('.q-sort-cat').value, 10);
+          if (text) {
+            questions.push({ text, categoryIndex: catIdx >= categories.length ? 0 : catIdx });
+          }
+        }
+      } else if (type === 'mcq') {
+        for (const el of itemEls) {
+          const prompt = el.querySelector('.q-prompt').value.trim();
+          const optInputs = Array.from(el.querySelectorAll('.q-opt'));
+          const radios = Array.from(el.querySelectorAll('.q-correct-radio'));
+          const options = optInputs.map((inp) => inp.value.trim()).filter((v) => v !== '');
+          let correctIndex = radios.findIndex((r) => r.checked);
+          if (correctIndex < 0 || correctIndex >= options.length) correctIndex = 0;
+
+          if (prompt && options.length >= 2) {
+            questions.push({ prompt, options, correctIndex });
+          }
+        }
+      } else if (type === 'missing') {
+        for (const el of itemEls) {
+          const wordBefore = el.querySelector('.q-miss-before').value.trim();
+          const wordAfter = el.querySelector('.q-miss-after').value.trim();
+          const hint = el.querySelector('.q-miss-hint').value.trim();
+          const optInputs = Array.from(el.querySelectorAll('.q-opt'));
+          const radios = Array.from(el.querySelectorAll('.q-correct-radio'));
+          const options = optInputs.map((inp) => inp.value.trim()).filter((v) => v !== '');
+          let correctIndex = radios.findIndex((r) => r.checked);
+          if (correctIndex < 0 || correctIndex >= options.length) correctIndex = 0;
+
+          if ((wordBefore || wordAfter) && options.length >= 2) {
+            questions.push({ wordBefore, wordAfter, hint, options, correctIndex });
+          }
+        }
+      }
+
+      if (questions.length === 0) {
+        showToast('تأكد من تعبئة بيانات الأسئلة والخيارات بشكل صحيح', 'warning');
+        return;
+      }
+
+      const gameId = editingGameId || ('game_' + Date.now());
+      const payload = {
+        title,
+        type,
+        description,
+        questions,
+        createdAt: Date.now()
+      };
+      if (type === 'sorting') payload.categories = categories;
+
+      try {
+        await setDoc(publicDoc('games', gameId), payload);
+        closeGameEditor();
+        playSound('correct');
+        showToast('تم حفظ اللعبة في مكتبتك بنجاح! اضغط «إرسال اللعبة للطلاب» متى شئت', 'success');
+      } catch (err) {
+        showToast('حدث خطأ أثناء حفظ اللعبة', 'error');
+      }
+    };
+
+    // ---------------------------------------------------------
+    // 11. إرسال اللعبة للطلاب وإدارة الجلسة المباشرة
+    // ---------------------------------------------------------
+    let selectedGameIdToLaunch = null;
+
+    window.openLaunchModal = function(gameId) {
+      playSound('click');
+      const game = state.games.find((g) => g.id === gameId);
+      if (!game) return;
+      selectedGameIdToLaunch = gameId;
+      document.getElementById('launch-game-name').textContent = `«${game.title}»`;
+      const modal = document.getElementById('launch-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeLaunchModal = function() {
+      const modal = document.getElementById('launch-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.selectDurationPreset = function(seconds, btnEl) {
+      playSound('click');
+      document.getElementById('launch-custom-seconds').value = seconds;
+      document.querySelectorAll('.duration-preset-btn').forEach((b) => {
+        b.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+        b.classList.add('border-slate-200', 'text-slate-700');
+      });
+      btnEl.classList.remove('border-slate-200', 'text-slate-700');
+      btnEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+    };
+
+    window.confirmLaunchGame = async function() {
+      if (!currentUser || !selectedGameIdToLaunch) return;
+      const game = state.games.find((g) => g.id === selectedGameIdToLaunch);
+      if (!game) return;
+
+      const durationSeconds = parseInt(document.getElementById('launch-custom-seconds').value, 10) || 120;
+      if (durationSeconds < 10) {
+        showToast('الحد الأدنى للوقت هو 10 ثوانٍ', 'warning');
+        return;
+      }
+
+      try {
+        // إغلاق أي جلسة نشطة سابقة إن وجدت
+        for (const s of state.sessionsHistory) {
+          if (s.status === 'active') {
+            await updateDoc(publicDoc('sessions', s.id), {
+              status: 'ended',
+              endedAt: Date.now()
+            });
+          }
+        }
+
+        const now = Date.now();
+        const sessionId = 'session_' + now;
+        const sessionData = {
+          gameId: game.id,
+          gameSnapshot: JSON.stringify(game),
+          gameTitle: game.title,
+          gameType: game.type,
+          totalQuestions: (game.questions || []).length,
+          status: 'active',
+          startedAt: now,
+          durationSeconds,
+          endsAt: now + durationSeconds * 1000
+        };
+
+        await setDoc(publicDoc('sessions', sessionId), sessionData);
+        closeLaunchModal();
+        playSound('win');
+        showToast('🚀 تم إرسال اللعبة بنجاح! ظهرت الآن على شاشات جميع الطلاب', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر إرسال اللعبة للطلاب', 'error');
+      }
+    };
+
+    window.endActiveGameNow = async function() {
+      if (!currentUser || !state.activeSession) return;
+      const ok = await showConfirm('إنهاء اللعبة الآن', 'هل تريد إغلاق اللعبة الحالية وإيقاف استقبال إجابات الطلاب الآن؟');
+      if (!ok) return;
+
+      try {
+        await updateDoc(publicDoc('sessions', state.activeSession.id), {
+          status: 'ended',
+          endedAt: Date.now()
+        });
+        playSound('click');
+        showToast('تم إنهاء اللعبة وإغلاقها بنجاح، وتم تحديد الفائزين في لوحة الترتيب 🏆', 'info');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء إنهاء اللعبة', 'error');
+      }
+    };
+
+    function updateTeacherLiveBanner() {
+      const banner = document.getElementById('live-game-banner');
+      if (!banner) return;
+      const active = state.activeSession;
+      if (active && active.status === 'active') {
+        banner.classList.remove('hidden');
+        document.getElementById('live-game-title').textContent = active.gameTitle || 'لعبة نشطة';
+        updateLiveBannerStats();
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateLiveBannerStats() {
+      const active = state.activeSession;
+      if (!active) return;
+      const completedEl = document.getElementById('live-completed-count');
+      const totalEl = document.getElementById('live-total-students');
+      if (!completedEl || !totalEl) return;
+
+      const completedCount = state.submissions.filter((s) => s.sessionId === active.id).length;
+      completedEl.textContent = completedCount;
+      totalEl.textContent = state.students.length;
+    }
+
+    function updateResultsSessionDropdown() {
+      const select = document.getElementById('results-session-select');
+      if (!select) return;
+      const previousVal = select.value;
+
+      if (state.sessionsHistory.length === 0) {
+        select.innerHTML = `<option value="">-- لا توجد جولات مرسلة بعد --</option>`;
+        return;
+      }
+
+      select.innerHTML = state.sessionsHistory.map((s) => {
+        const dateStr = s.startedAt
+          ? new Date(s.startedAt).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+          : '';
+        const statusLabel = s.status === 'active' ? '🟢 نشطة الآن' : '🏁 منتهية';
+        return `<option value="${s.id}">${statusLabel} — ${escapeHtml(s.gameTitle)} (${dateStr})</option>`;
+      }).join('');
+
+      if (previousVal && state.sessionsHistory.some((s) => s.id === previousVal)) {
+        select.value = previousVal;
+      } else {
+        select.value = state.sessionsHistory[0].id;
+      }
+    }
+
+    window.handleLeaderboardFilterChange = function() {
+      const searchEl = document.getElementById('leaderboard-search-input');
+      const statusEl = document.getElementById('leaderboard-status-filter');
+      state.leaderboardSearchQuery = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      state.leaderboardStatusFilter = statusEl ? statusEl.value : 'all';
+      state.leaderboardPage = 1;
+      renderLeaderboard();
+    };
+
+    window.changeLeaderboardPage = function(delta) {
+      playSound('click');
+      state.leaderboardPage += delta;
+      renderLeaderboard();
+    };
+
+    window.renderLeaderboard = function() {
+      const select = document.getElementById('results-session-select');
+      const sessionId = select.value;
+      const tbody = document.getElementById('leaderboard-table-body');
+      const podium = document.getElementById('podium-container');
+      const winnerBanner = document.getElementById('winner-banner');
+      const paginationEl = document.getElementById('leaderboard-pagination');
+
+      if (!sessionId) {
+        podium.classList.add('hidden');
+        if (winnerBanner) winnerBanner.classList.add('hidden');
+        if (paginationEl) paginationEl.classList.add('hidden');
+        tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">اختر جولة لعرض نتائج الطلاب وترتيبهم</td></tr>`;
+        return;
+      }
+
+      const sessionObj = state.sessionsHistory.find((s) => s.id === sessionId);
+      const sessionSubs = state.submissions.filter((sub) => sub.sessionId === sessionId);
+
+      // فهرسة سريعة للإجابات باستخدام Map لتحقيق أداء فوري حتى مع مئات الطلاب
+      const subsByStudentId = new Map();
+      sessionSubs.forEach((sub) => subsByStudentId.set(sub.studentId, sub));
+
+      // دمج قائمة الطلاب المسجلين مع إجاباتهم ووقت الحل الدقيق
+      const rows = state.students.map((stu) => {
+        const sub = subsByStudentId.get(stu.id);
+        const timeSec = sub ? Number(sub.timeTakenSeconds) : 999999;
+        const timeMs = sub ? (sub.timeTakenMs !== undefined ? Number(sub.timeTakenMs) : timeSec * 1000) : 999999999;
+        return {
+          studentId: stu.id,
+          name: stu.name,
+          finished: Boolean(sub),
+          score: sub ? Number(sub.score) : -1,
+          maxScore: sub ? Number(sub.maxScore) : (sessionObj ? sessionObj.totalQuestions : 0),
+          timeTaken: timeSec,
+          timeTakenMs: timeMs
+        };
+      });
+
+      const knownStudentIds = new Set(state.students.map((s) => s.id));
+      sessionSubs.forEach((sub) => {
+        if (!knownStudentIds.has(sub.studentId)) {
+          const timeSec = Number(sub.timeTakenSeconds);
+          const timeMs = sub.timeTakenMs !== undefined ? Number(sub.timeTakenMs) : timeSec * 1000;
+          rows.push({
+            studentId: sub.studentId,
+            name: sub.studentName || 'طالب',
+            finished: true,
+            score: Number(sub.score),
+            maxScore: Number(sub.maxScore),
+            timeTaken: timeSec,
+            timeTakenMs: timeMs
+          });
+        }
+      });
+
+      // احتساب الفائز والترتيب: أولاً أكبر عدد إجابات صحيحة، ثانياً الأسرع في الحل (الأقل زمناً)
+      rows.sort((a, b) => {
+        if (a.finished && !b.finished) return -1;
+        if (!a.finished && b.finished) return 1;
+        if (!a.finished && !b.finished) return a.name.localeCompare(b.name, 'ar');
+        if (b.score !== a.score) return b.score - a.score;
+        return a.timeTakenMs - b.timeTakenMs;
+      });
+
+      // تثبيت الترتيب الحقيقي لكل طالب قبل التصفية بالبحث
+      rows.forEach((r, idx) => { r.actualRank = idx + 1; });
+
+      const finishedStudents = rows.filter((r) => r.finished);
+
+      // تحديث بطاقة الفائز ومنصة التتويج للمراكز الثلاثة الأولى
+      if (finishedStudents.length > 0) {
+        const champion = finishedStudents[0];
+        if (winnerBanner) {
+          winnerBanner.classList.remove('hidden');
+          winnerBanner.classList.add('flex');
+          document.getElementById('winner-banner-name').textContent = champion.name;
+          document.getElementById('winner-banner-stats').textContent =
+            `✅ ${champion.score} من ${champion.maxScore} إجابات صحيحة • ⚡ في ${champion.timeTaken} ثانية`;
+        }
+
+        podium.classList.remove('hidden');
+        podium.classList.add('grid');
+
+        [1, 2, 3].forEach((rank) => {
+          const st = finishedStudents[rank - 1];
+          document.getElementById(`podium-${rank}-name`).textContent = st ? st.name : 'بانتظار بطل...';
+          document.getElementById(`podium-${rank}-score`).textContent = st ? `${st.score} من ${st.maxScore} صحيحة` : '-';
+          document.getElementById(`podium-${rank}-time`).textContent = st ? `⚡ سرعة الحل: ${st.timeTaken} ثانية` : '';
+        });
+      } else {
+        if (winnerBanner) {
+          winnerBanner.classList.add('hidden');
+          winnerBanner.classList.remove('flex');
+        }
+        podium.classList.add('hidden');
+        podium.classList.remove('grid');
+      }
+
+      // تطبيق البحث والفلترة على جدول الترتيب
+      let filteredRows = rows;
+      if (state.leaderboardStatusFilter === 'finished') {
+        filteredRows = filteredRows.filter((r) => r.finished);
+      } else if (state.leaderboardStatusFilter === 'pending') {
+        filteredRows = filteredRows.filter((r) => !r.finished);
+      }
+      if (state.leaderboardSearchQuery) {
+        filteredRows = filteredRows.filter((r) =>
+          (r.name || '').toLowerCase().includes(state.leaderboardSearchQuery)
+        );
+      }
+
+      if (filteredRows.length === 0) {
+        if (paginationEl) paginationEl.classList.add('hidden');
+        tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">لا توجد بيانات مطابقة للبحث أو التصفية الحالية</td></tr>`;
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filteredRows.length / state.leaderboardPageSize));
+      if (state.leaderboardPage > totalPages) state.leaderboardPage = totalPages;
+      if (state.leaderboardPage < 1) state.leaderboardPage = 1;
+
+      const startIdx = (state.leaderboardPage - 1) * state.leaderboardPageSize;
+      const pageRows = filteredRows.slice(startIdx, startIdx + state.leaderboardPageSize);
+
+      if (paginationEl) {
+        if (filteredRows.length > state.leaderboardPageSize) {
+          paginationEl.classList.remove('hidden');
+          document.getElementById('leaderboard-page-info').textContent =
+            `عرض ${startIdx + 1} - ${Math.min(startIdx + state.leaderboardPageSize, filteredRows.length)} من أصل ${filteredRows.length} طالب (صفحة ${state.leaderboardPage} من ${totalPages})`;
+          document.getElementById('leaderboard-prev-btn').disabled = state.leaderboardPage <= 1;
+          document.getElementById('leaderboard-next-btn').disabled = state.leaderboardPage >= totalPages;
+        } else {
+          paginationEl.classList.add('hidden');
+        }
+      }
+
+      tbody.innerHTML = pageRows.map((r) => {
+        const rankNum = r.actualRank;
+        let rankBadge = `<span class="font-bold text-slate-500">${rankNum}</span>`;
+        if (r.finished) {
+          if (rankNum === 1) rankBadge = `<span class="text-2xl">🏆 1</span>`;
+          else if (rankNum === 2) rankBadge = `<span class="text-2xl">🥈 2</span>`;
+          else if (rankNum === 3) rankBadge = `<span class="text-2xl">🥉 3</span>`;
+        }
+
+        const statusHtml = r.finished
+          ? `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-sm font-bold">✅ أنهى اللعبة</span>`
+          : (sessionObj && sessionObj.status === 'active'
+              ? `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm font-bold">⏳ يلعب الآن</span>`
+              : `<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-500 px-3 py-1 rounded-full text-sm font-bold">لم يشارك</span>`);
+
+        return `
+          <tr class="perf-row ${r.finished && rankNum <= 3 ? 'bg-amber-50/40' : ''} hover:bg-slate-50 transition">
+            <td class="p-3.5 font-bold">${rankBadge}</td>
+            <td class="p-3.5 font-bold text-slate-800">${escapeHtml(r.name)}</td>
+            <td class="p-3.5 text-center">${statusHtml}</td>
+            <td class="p-3.5 text-center font-bold text-xl ${r.finished ? 'text-emerald-700' : 'text-slate-400'}">
+              ${r.finished ? `${r.score} / ${r.maxScore}` : '-'}
+            </td>
+            <td class="p-3.5 text-center font-semibold text-slate-600">
+              ${r.finished ? `${r.timeTaken} ثانية` : '-'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.copyResultsReport = function() {
+      playSound('click');
+      const select = document.getElementById('results-session-select');
+      const sessionId = select.value;
+      if (!sessionId) {
+        showToast('لا توجد نتائج لنسخها', 'warning');
+        return;
+      }
+      const sessionObj = state.sessionsHistory.find((s) => s.id === sessionId);
+      const sessionSubs = state.submissions
+        .filter((sub) => sub.sessionId === sessionId)
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          const timeA = a.timeTakenMs !== undefined ? Number(a.timeTakenMs) : Number(a.timeTakenSeconds) * 1000;
+          const timeB = b.timeTakenMs !== undefined ? Number(b.timeTakenMs) : Number(b.timeTakenSeconds) * 1000;
+          return timeA - timeB;
+        });
+
+      const lines = [
+        `🏆 نتائج تطبيق الألعاب التعليمية مع أستاذ وائل`,
+        `🎮 اللعبة: ${sessionObj ? sessionObj.gameTitle : ''}`,
+        `⚡ معيار الفوز: الأكثر إجابات صحيحة ثم الأسرع في الحل`,
+        `-----------------------------------`
+      ];
+
+      if (sessionSubs.length === 0) {
+        lines.push('لم يُنهِ أي طالب اللعبة في هذه الجولة.');
+      } else {
+        lines.push(`👑 الفائز بالمركز الأول: ${sessionSubs[0].studentName} (${sessionSubs[0].score}/${sessionSubs[0].maxScore} في ${sessionSubs[0].timeTakenSeconds} ثانية)`);
+        lines.push(`-----------------------------------`);
+        sessionSubs.forEach((sub, i) => {
+          const medal = i === 0 ? '🏆' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+          lines.push(`${medal} ${sub.studentName} — الإجابات الصحيحة: ${sub.score}/${sub.maxScore} — سرعة الحل: ${sub.timeTakenSeconds} ثانية`);
+        });
+      }
+
+      copyTextToClipboard(lines.join('\n'), 'تم نسخ تقرير الفائزين والترتيب بنجاح 📋');
+    };
+
+    // ---------------------------------------------------------
+    // 13. تجربة الطالب التفاعلية وقاعدة المحاولة الواحدة
+    // ---------------------------------------------------------
+    function syncStudentGameScreen() {
+      if (state.role !== 'student' || !state.student) return;
+
+      const waitingEl = document.getElementById('student-waiting-state');
+      const playingEl = document.getElementById('student-playing-state');
+      const finishedEl = document.getElementById('student-finished-state');
+
+      const active = state.activeSession;
+
+      // 1. إذا لم تكن هناك لعبة نشطة حالياً
+      if (!active || active.status !== 'active') {
+        if (state.playingSessionId && !state.studentFinishedLocal) {
+          finishStudentAttempt(true);
+          return;
+        }
+        waitingEl.classList.remove('hidden');
+        playingEl.classList.add('hidden');
+        finishedEl.classList.add('hidden');
+        state.playingSessionId = null;
+        state.renderedQuestionKey = null;
+        return;
+      }
+
+      // 2. التحقق هل أنهى هذا الطالب هذه الجلسة مسبقاً (من نتيجة الطالب الخاصة أو محلياً)
+      const existingSub = state.studentOwnSubmission && state.studentOwnSubmission.sessionId === active.id
+        ? state.studentOwnSubmission
+        : null;
+
+      if (existingSub || (state.playingSessionId === active.id && state.studentFinishedLocal)) {
+        const finalScore = existingSub ? existingSub.score : state.studentScore;
+        const maxScore = existingSub ? existingSub.maxScore : active.totalQuestions;
+        const fallbackSec = Number((Math.max(500, Date.now() - (state.gameStartTimeMs || Date.now())) / 1000).toFixed(1));
+        const finalTime = existingSub ? existingSub.timeTakenSeconds : fallbackSec;
+
+        waitingEl.classList.add('hidden');
+        playingEl.classList.add('hidden');
+        finishedEl.classList.remove('hidden');
+
+        document.getElementById('student-final-score').textContent = `${finalScore} / ${maxScore}`;
+        document.getElementById('student-final-time').textContent = `${finalTime} ثانية`;
+        return;
+      }
+
+      // 3. بدء جلسة لعب جديدة للطالب
+      if (state.playingSessionId !== active.id) {
+        state.playingSessionId = active.id;
+        state.renderedQuestionKey = null;
+        state.currentQIndex = 0;
+        state.studentScore = 0;
+        state.questionLocked = false;
+        state.gameStartTimeMs = Date.now();
+        state.studentFinishedLocal = false;
+
+        playSound('win');
+        showToast('🚀 بدأت اللعبة الآن! انطلق يا بطل!', 'success');
+      }
+
+      waitingEl.classList.add('hidden');
+      finishedEl.classList.add('hidden');
+      playingEl.classList.remove('hidden');
+
+      // منع إعادة رسم السؤال الحالي بلا داعٍ عند وصول تحديثات سحابية خلفية
+      const qKey = `${active.id}_${state.currentQIndex}`;
+      if (state.renderedQuestionKey !== qKey) {
+        state.renderedQuestionKey = qKey;
+        renderStudentCurrentQuestion();
+      }
+    }
+
+    function renderStudentCurrentQuestion() {
+      const active = state.activeSession;
+      if (!active) return;
+
+      let game = null;
+      try {
+        game = JSON.parse(active.gameSnapshot);
+      } catch (e) {
+        game = state.games.find((g) => g.id === active.gameId);
+      }
+      if (!game || !game.questions || game.questions.length === 0) return;
+
+      const totalQ = game.questions.length;
+      const qIdx = state.currentQIndex;
+
+      if (qIdx >= totalQ) {
+        finishStudentAttempt(false);
+        return;
+      }
+
+      const meta = gameTypeMeta[game.type] || gameTypeMeta.mcq;
+      document.getElementById('student-game-type-badge').textContent = meta.label;
+      document.getElementById('student-game-title').textContent = game.title;
+      document.getElementById('student-q-current').textContent = qIdx + 1;
+      document.getElementById('student-q-total').textContent = totalQ;
+      document.getElementById('student-live-score').textContent = state.studentScore;
+
+      const progressPct = Math.round(((qIdx) / totalQ) * 100);
+      document.getElementById('student-progress-bar').style.width = `${Math.max(8, progressPct)}%`;
+
+      const card = document.getElementById('student-question-card');
+      const q = game.questions[qIdx];
+
+      if (game.type === 'mcq') {
+        card.innerHTML = `
+          <div class="text-center my-auto py-4">
+            <div class="inline-block bg-sky-100 text-sky-800 px-4 py-1 rounded-full text-sm font-bold mb-4">
+              اختر الإجابة الصحيحة
+            </div>
+            <h4 class="text-2xl sm:text-4xl font-bold text-slate-800 tashkeel-text leading-relaxed">
+              ${escapeHtml(q.prompt)}
+            </h4>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6">
+            ${q.options.map((opt, i) => `
+              <button
+                type="button"
+                onclick="handleStudentAnswer(${i}, ${q.correctIndex}, this)"
+                class="student-opt-btn btn-3d bg-white hover:bg-sky-50 border-3 border-sky-300 text-slate-800 font-bold text-2xl sm:text-3xl py-5 px-6 rounded-2xl tashkeel-text transition"
+              >
+                ${escapeHtml(opt)}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (game.type === 'sorting') {
+        const categories = game.categories || ['الفئة الأولى', 'الفئة الثانية'];
+        const basketColors = [
+          'from-sky-500 to-sky-600 border-sky-300',
+          'from-emerald-500 to-emerald-600 border-emerald-300',
+          'from-amber-500 to-amber-600 border-amber-300'
+        ];
+
+        card.innerHTML = `
+          <div class="text-center my-auto py-2">
+            <div class="inline-block bg-amber-100 text-amber-900 px-4 py-1 rounded-full text-sm font-bold mb-4">
+              🧺 ضع البطاقة في السلة المناسبة لها
+            </div>
+            <div class="inline-block bg-gradient-to-b from-white to-sky-50 border-4 border-sky-400 shadow-lg rounded-3xl px-10 py-6 my-2 animate-float">
+              <span class="text-4xl sm:text-6xl font-bold text-slate-900 tashkeel-text">
+                ${escapeHtml(q.text)}
+              </span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-${categories.length} gap-4 pt-6">
+            ${categories.map((catName, i) => `
+              <button
+                type="button"
+                onclick="handleStudentAnswer(${i}, ${q.categoryIndex}, this)"
+                class="student-opt-btn btn-3d bg-gradient-to-b ${basketColors[i % 3]} text-white font-bold text-xl sm:text-2xl py-5 px-4 rounded-3xl border-3 flex flex-col items-center justify-center gap-2 shadow-lg"
+              >
+                <i class="fa-solid fa-basket-shopping text-3xl opacity-90"></i>
+                <span class="tashkeel-text">${escapeHtml(catName)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (game.type === 'missing') {
+        card.innerHTML = `
+          <div class="text-center my-auto py-3">
+            <div class="inline-block bg-emerald-100 text-emerald-900 px-4 py-1 rounded-full text-sm font-bold mb-3">
+              🧩 أكمل الحرف أو الحركة الصحيحة
+            </div>
+            ${q.hint ? `<p class="text-base sm:text-lg text-slate-500 mb-3">💡 تلميح: ${escapeHtml(q.hint)}</p>` : ''}
+            <div class="flex items-center justify-center gap-2 text-4xl sm:text-6xl font-bold text-slate-900 tashkeel-text my-4" dir="rtl">
+              <span>${escapeHtml(q.wordBefore || '')}</span>
+              <span id="missing-slot-box" class="inline-flex items-center justify-center min-w-[75px] h-[75px] px-3 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-500 text-amber-700">
+                ؟
+              </span>
+              <span>${escapeHtml(q.wordAfter || '')}</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4 pt-6">
+            ${q.options.map((opt, i) => `
+              <button
+                type="button"
+                onclick="handleStudentAnswer(${i}, ${q.correctIndex}, this, '${escapeHtml(opt)}')"
+                class="student-opt-btn btn-3d bg-white hover:bg-emerald-50 border-3 border-emerald-300 text-slate-800 font-bold text-3xl sm:text-4xl py-5 px-4 rounded-2xl tashkeel-text"
+              >
+                ${escapeHtml(opt)}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    window.handleStudentAnswer = function(chosenIndex, correctIndex, btnEl, chosenText = '') {
+      if (state.questionLocked) return;
+      state.questionLocked = true;
+
+      const isCorrect = chosenIndex === correctIndex;
+      const allBtns = document.querySelectorAll('.student-opt-btn');
+      allBtns.forEach((b) => (b.disabled = true));
+
+      const slotBox = document.getElementById('missing-slot-box');
+      if (slotBox && chosenText) {
+        slotBox.textContent = chosenText;
+      }
+
+      if (isCorrect) {
+        state.studentScore += 1;
+        playSound('correct');
+        btnEl.classList.remove('bg-white', 'border-sky-300', 'border-emerald-300');
+        btnEl.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-700', 'scale-105');
+        if (slotBox) {
+          slotBox.classList.remove('bg-amber-100', 'border-amber-500', 'text-amber-700');
+          slotBox.classList.add('bg-emerald-500', 'border-emerald-700', 'text-white', 'border-solid');
+        }
+        showToast('أحسنت! إجابة صحيحة 🌟', 'success');
+      } else {
+        playSound('wrong');
+        btnEl.classList.remove('bg-white');
+        btnEl.classList.add('!bg-rose-500', '!text-white', '!border-rose-700', 'animate-shake');
+        if (allBtns[correctIndex]) {
+          allBtns[correctIndex].classList.add('!bg-emerald-500', '!text-white', '!border-emerald-700');
+        }
+        showToast('حاول التركيز في السؤال القادم 💪', 'error');
+      }
+
+      document.getElementById('student-live-score').textContent = state.studentScore;
+
+      setTimeout(() => {
+        state.currentQIndex += 1;
+        state.questionLocked = false;
+        if (state.activeSession) {
+          state.renderedQuestionKey = `${state.activeSession.id}_${state.currentQIndex}`;
+        }
+        renderStudentCurrentQuestion();
+      }, 1050);
+    };
+
+    async function finishStudentAttempt(forcedByTimeout = false) {
+      if (state.studentFinishedLocal) return;
+      state.studentFinishedLocal = true;
+
+      const active = state.activeSession;
+      if (!active || !state.student) return;
+
+      const rawElapsedMs = Math.max(500, Date.now() - state.gameStartTimeMs);
+      const maxDurationMs = (active.durationSeconds || 120) * 1000;
+      const exactElapsedMs = Math.min(maxDurationMs, rawElapsedMs);
+      const elapsedSeconds = Number((exactElapsedMs / 1000).toFixed(1));
+
+      if (!forcedByTimeout) {
+        playSound('win');
+        triggerConfettiBurst();
+      }
+
+      // تحديث واجهة الطالب فوراً
+      document.getElementById('student-waiting-state').classList.add('hidden');
+      document.getElementById('student-playing-state').classList.add('hidden');
+      document.getElementById('student-finished-state').classList.remove('hidden');
+
+      document.getElementById('student-result-emoji').textContent = forcedByTimeout ? '⏰' : '🏆';
+      document.getElementById('student-result-heading').textContent = forcedByTimeout
+        ? 'انْتَهَى الْوَقْتُ الْمُحَدَّدُ لِلتَّحَدِّي!'
+        : 'أَحْسَنْتَ يَا بَطَلُ! لَقَدْ أَنْهَيْتَ التَّحَدِّي';
+      document.getElementById('student-final-score').textContent = `${state.studentScore} / ${active.totalQuestions}`;
+      document.getElementById('student-final-time').textContent = `${elapsedSeconds} ثانية`;
+
+      // حفظ النتيجة والوقت الدقيق في Firestore (مفتاح فريد لكل طالب في كل جلسة لضمان محاولة واحدة)
+      if (currentUser) {
+        const subId = `${active.id}_${state.student.id}`;
+        try {
+          const subRef = publicDoc('submissions', subId);
+          const snap = await getDoc(subRef);
+          if (!snap.exists()) {
+            await setDoc(subRef, {
+              sessionId: active.id,
+              studentId: state.student.id,
+              studentName: state.student.name,
+              score: state.studentScore,
+              maxScore: active.totalQuestions,
+              timeTakenSeconds: elapsedSeconds,
+              timeTakenMs: exactElapsedMs,
+              submittedAt: Date.now()
+            });
+          }
+        } catch (err) {
+          console.error('Error saving student submission:', err);
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 14. العداد التنازلي الفوري وتهيئة تثبيت التطبيق (PWA)
+    // ---------------------------------------------------------
+    let deferredInstallPrompt = null;
+
+    function setupPwaInstall() {
+      // إنشاء ملف بيان التطبيق (Web App Manifest) ديناميكياً
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0369A1"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="250" fill="#FFFFFF">🎮</text></svg>`;
+      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const manifestObj = {
+        name: 'تطبيق الألعاب التعليمية مع أستاذ وائل',
+        short_name: 'ألعاب أ. وائل',
+        description: 'منصة الألعاب التعليمية التفاعلية لمادة لغتي مع أستاذ وائل',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#F8FAFC',
+        theme_color: '#0369A1',
+        dir: 'rtl',
+        lang: 'ar',
+        icons: [
+          { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      try {
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const linkEl = document.getElementById('pwa-manifest-link');
+        if (linkEl) linkEl.setAttribute('href', manifestUrl);
+      } catch (e) {
+        // تجاهل في البيئات المقيدة
+      }
+
+      // التقاط حدث التثبيت المباشر من المتصفح إن توفر
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btnText = document.getElementById('install-app-text');
+        if (btnText) btnText.textContent = 'تثبيت التطبيق';
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const btnText = document.getElementById('install-app-text');
+        const btnIcon = document.getElementById('install-app-icon');
+        if (btnText) btnText.textContent = 'التطبيق مُثبّت';
+        if (btnIcon) btnIcon.className = 'fa-solid fa-circle-check';
+        const banner = document.getElementById('login-install-banner');
+        if (banner) banner.classList.add('hidden');
+        playSound('win');
+        showToast('🎉 تم تثبيت تطبيق الألعاب التعليمية مع أستاذ وائل على جهازك بنجاح!', 'success');
+      });
+    }
+
+    window.handleInstallApp = async function() {
+      playSound('click');
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choiceResult = await deferredInstallPrompt.userChoice;
+          if (choiceResult && choiceResult.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            return;
+          }
+        } catch (err) {
+          // الانتقال لنافذة الإرشادات في حال تعذر العرض المباشر
+        }
+      }
+      const modal = document.getElementById('install-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeInstallModal = function() {
+      const modal = document.getElementById('install-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.copyAppUrl = function() {
+      playSound('click');
+      copyTextToClipboard(window.location.href, 'تم نسخ رابط التطبيق بنجاح 🔗');
+    };
+
+    // حلقة تحديث العداد التنازلي كل ثانية للمعلم والطالب
+    function startLiveCountdownLoop() {
+      setInterval(async () => {
+        const active = state.activeSession;
+        if (!active || active.status !== 'active') return;
+
+        const remainingSec = Math.max(0, Math.ceil((active.endsAt - Date.now()) / 1000));
+        const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+        const secs = String(remainingSec % 60).padStart(2, '0');
+        const formatted = `${mins}:${secs}`;
+
+        const teacherTimerEl = document.getElementById('teacher-live-timer');
+        if (teacherTimerEl) teacherTimerEl.textContent = formatted;
+
+        const studentTimerEl = document.getElementById('student-timer-display');
+        const studentTimerBox = document.getElementById('student-timer-box');
+        if (studentTimerEl) {
+          studentTimerEl.textContent = formatted;
+          if (remainingSec <= 10 && remainingSec > 0) {
+            studentTimerEl.classList.remove('text-amber-400');
+            studentTimerEl.classList.add('text-rose-400');
+            if (studentTimerBox) studentTimerBox.classList.add('ring-2', 'ring-rose-500');
+            if (state.role === 'student' && !state.studentFinishedLocal && remainingSec <= 5) {
+              playSound('tick');
+            }
+          } else {
+            studentTimerEl.classList.remove('text-rose-400');
+            studentTimerEl.classList.add('text-amber-400');
+            if (studentTimerBox) studentTimerBox.classList.remove('ring-2', 'ring-rose-500');
+          }
+        }
+
+        if (remainingSec === 0) {
+          if (state.role === 'student' && state.playingSessionId === active.id && !state.studentFinishedLocal) {
+            finishStudentAttempt(true);
+          }
+          if (state.role === 'teacher' && currentUser) {
+            try {
+              await updateDoc(publicDoc('sessions', active.id), {
+                status: 'ended',
+                endedAt: Date.now()
+              });
+              showToast('انتهى الوقت المحدد للعبة وتم إغلاق الجولة تلقائياً ⏰', 'info');
+            } catch (e) {
+              // تم الإغلاق مسبقاً
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    // ---------------------------------------------------------
+    // 15. دوال مساعدة (نسخ الحافظة + حماية النصوص HTML + احتفال)
+    // ---------------------------------------------------------
+    function triggerConfettiBurst() {
+      const wrapper = document.getElementById('confetti-wrapper');
+      if (!wrapper) return;
+      wrapper.innerHTML = '';
+      const colors = ['#0284C7', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.top = '-10px';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        wrapper.appendChild(piece);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('تعذر النسخ التلقائي', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // بدء التشغيل التلقائي عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPwaInstall();
+      startLiveCountdownLoop();
+      initFirebaseAndSync();
+    });
+  </script>
+</body>
+</html>
