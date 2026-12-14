@@ -152,6 +152,40 @@
       animation: confettiFall 2.4s ease-out forwards;
       pointer-events: none;
     }
+
+    /* حركات الألعاب التفاعلية الجديدة (المسدس، البالونات، الصاروخ) */
+    @keyframes targetSway {
+      0%, 100% { transform: translateX(-8px) translateY(0px); }
+      50% { transform: translateX(8px) translateY(-5px); }
+    }
+    .animate-target {
+      animation: targetSway 2.4s ease-in-out infinite;
+    }
+
+    @keyframes balloonFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .animate-balloon {
+      animation: balloonFloat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes balloonPopOut {
+      0% { transform: scale(1); opacity: 1; }
+      45% { transform: scale(1.32); opacity: 0.85; }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+    .balloon-popped {
+      animation: balloonPopOut 0.38s ease-out forwards !important;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .hit-ring {
+      animation: pulseRing 0.5s ease-out forwards;
+    }
   </style>
 </head>
 <body class="text-slate-800 selection:bg-sky-100 selection:text-sky-900 antialiased">
@@ -245,6 +279,21 @@
         <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
           أدخل رقمك السري الخاص للدخول إلى ساحة التحديات التفاعلية المباشرة بإشراف الأستاذ وائل
         </p>
+      </div>
+
+      <!-- لوحة شرف الطلاب المتميزين (تظهر تلقائياً عند تفعيلها من المعلم) -->
+      <div id="login-champions-showcase" class="hidden mb-8 bg-gradient-to-b from-amber-50/90 via-white to-sky-50/60 border-2 border-amber-300/90 rounded-[28px] p-5 sm:p-7 shadow-lg relative overflow-hidden">
+        <div class="absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-l from-amber-500 via-yellow-400 to-emerald-500"></div>
+        <div class="text-center mb-5">
+          <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-900 px-4 py-1 rounded-full text-xs sm:text-sm font-bold mb-1.5">
+            <span>👑</span>
+            <span id="showcase-champions-subtitle">لوحة الشرف</span>
+          </span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-900">أبطال اليوم المتميزون</h3>
+        </div>
+        <div id="login-champions-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+          <!-- يتم تعبئتها ديناميكياً -->
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
@@ -479,43 +528,50 @@
 
       <!-- تبويبات لوحة المعلم -->
       <div class="pro-card rounded-2xl p-1.5 flex flex-wrap gap-1.5">
-        <button onclick="switchTeacherTab('games')" id="tab-btn-games" class="teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition bg-sky-600 text-white shadow-sm">
+        <button onclick="switchTeacherTab('games')" id="tab-btn-games" class="teacher-tab-btn flex-1 min-w-[140px] py-3 px-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-sky-600 text-white shadow-sm">
           <i class="fa-solid fa-gamepad"></i>
           <span>مكتبة الألعاب والإرسال</span>
         </button>
-        <button onclick="switchTeacherTab('students')" id="tab-btn-students" class="teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <button onclick="switchTeacherTab('students')" id="tab-btn-students" class="teacher-tab-btn flex-1 min-w-[140px] py-3 px-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
           <i class="fa-solid fa-users"></i>
           <span>الطلاب والأرقام السرية</span>
           <span id="students-count-badge" class="bg-slate-200/80 text-slate-700 text-xs px-2 py-0.5 rounded-full">0</span>
         </button>
-        <button onclick="switchTeacherTab('results')" id="tab-btn-results" class="teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <button onclick="switchTeacherTab('results')" id="tab-btn-results" class="teacher-tab-btn flex-1 min-w-[140px] py-3 px-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
           <i class="fa-solid fa-trophy"></i>
           <span>النتائج ولوحة الترتيب</span>
         </button>
-        <button onclick="switchTeacherTab('settings')" id="tab-btn-settings" class="teacher-tab-btn py-3 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100" title="الإعدادات">
+        <button onclick="switchTeacherTab('champions')" id="tab-btn-champions" class="teacher-tab-btn flex-1 min-w-[140px] py-3 px-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-crown text-amber-500"></i>
+          <span>لوحة الشرف</span>
+        </button>
+        <button onclick="switchTeacherTab('settings')" id="tab-btn-settings" class="teacher-tab-btn py-3 px-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100" title="الإعدادات">
           <i class="fa-solid fa-gear"></i>
           <span class="sm:inline hidden">الإعدادات</span>
         </button>
       </div>
 
       <!-- ======================================================= -->
-      <!-- تبويب 1: مكتبة الألعاب وإنشاء لعبة جديدة                -->
+      <!-- تبويب 1: مكتبة الألعاب التعليمية والإرسال المباشر      -->
       <!-- ======================================================= -->
       <div id="teacher-tab-games" class="space-y-6">
-        <div class="pro-card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6 rounded-3xl">
+        <div class="pro-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 class="text-xl sm:text-2xl font-bold text-slate-900">مكتبة الألعاب التعليمية (مسودات المعلم)</h3>
-            <p class="text-slate-500 text-sm sm:text-base mt-0.5">الألعاب المحفوظة هنا خاصة بك ولا تظهر للطلاب إلا عند الضغط على «إرسال اللعبة للطلاب الآن 🚀»</p>
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
+              <span>مكتبة الألعاب التعليمية التفاعلية</span>
+            </h3>
+            <p class="text-sm text-slate-500 mt-1">اختر أي لعبة لإرسالها فوراً لجميع الطلاب في وقت واحد، أو أنشئ لعبتك الخاصة</p>
           </div>
-          <button onclick="openGameEditor()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-3 rounded-2xl text-base flex items-center gap-2">
+
+          <button type="button" onclick="openGameEditor()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-3 rounded-2xl text-sm sm:text-base flex items-center gap-2">
             <i class="fa-solid fa-plus"></i>
             <span>إنشاء لعبة جديدة</span>
           </button>
         </div>
 
-        <!-- شبكة بطاقات الألعاب -->
         <div id="games-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- يتم تعبئتها ديناميكياً -->
+          <!-- يتم حقن بطاقات الألعاب التعليمية هنا -->
         </div>
       </div>
 
@@ -523,236 +579,299 @@
       <!-- تبويب 2: إدارة الطلاب والأرقام السرية                   -->
       <!-- ======================================================= -->
       <div id="teacher-tab-students" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- إضافة طالب واحد -->
-          <div class="lg:col-span-5 pro-card rounded-3xl p-6 space-y-4">
-            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-user-plus"></i></span>
+          <div class="pro-card rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-user-plus"></i></span>
               <span>إضافة طالب جديد</span>
             </h3>
-            <form onsubmit="addSingleStudent(event)" class="space-y-4">
+            <form onsubmit="addSingleStudent(event)" class="space-y-3.5">
               <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1.5">اسم الطالب الثلاثي أو الثنائي:</label>
-                <input type="text" id="new-student-name" placeholder="مثال: محمد أحمد العتيبي" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-sky-600 focus:ring-4 focus:ring-sky-100 outline-none text-base" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب:</label>
+                <input type="text" id="new-student-name" placeholder="مثال: عمر محمد الشافعي" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-sky-600 outline-none font-bold text-base" />
               </div>
               <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1.5">الرقم السري (4 أرقام - اختياري للتوليد التلقائي):</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الرقم السري (4 أرقام - اتركه فارغاً للتوليد التلقائي):</label>
                 <div class="flex gap-2">
-                  <input type="text" id="new-student-pin" maxlength="4" pattern="[0-9]{4}" placeholder="تلقائي" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-sky-600 outline-none text-base text-center font-bold tracking-widest" />
-                  <button type="button" onclick="fillRandomStudentPin()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 rounded-xl font-bold text-sm shrink-0 transition" title="توليد رقم عشوائي">
-                    <i class="fa-solid fa-dice ml-1"></i> توليد
+                  <input type="tel" id="new-student-pin" maxlength="4" pattern="[0-9]{4}" placeholder="مثال: 4821" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-sky-600 outline-none font-mono font-bold text-lg text-center tracking-widest" />
+                  <button type="button" onclick="fillRandomStudentPin()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm transition" title="توليد رقم عشوائي">
+                    <i class="fa-solid fa-shuffle ml-1"></i> عشوائي
                   </button>
                 </div>
               </div>
-              <button type="submit" class="w-full btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-base">
-                <i class="fa-solid fa-plus ml-1"></i> إضافة الطالب للقائمة
+              <button type="submit" class="w-full btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl text-base flex items-center justify-center gap-2">
+                <i class="fa-solid fa-plus"></i>
+                <span>إضافة الطالب للقائمة</span>
               </button>
             </form>
           </div>
 
           <!-- إضافة قائمة طلاب دفعة واحدة -->
-          <div class="lg:col-span-7 pro-card rounded-3xl p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-users-rectangle"></i></span>
-                <span>استيراد قائمة طلاب دفعة واحدة (50+ طالب)</span>
-              </h3>
-              <span class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
-                يدعم النسخ المباشر من نظام نور وإكسل
-              </span>
-            </div>
-            <p class="text-sm text-slate-500">الصق أسماء الطلاب هنا (كل اسم في سطر مستقل — حتى 200 طالب دفعة واحدة) وسيتم تنظيف الترقيم وتوليد رقم سري خاص لكل طالب فوراً:</p>
-            <textarea id="bulk-students-textarea" rows="4" placeholder="1. سعد خالد الشمري&#10;2. عبدالله فهد القحطاني&#10;3. يوسف ناصر الدوسري" class="w-full p-4 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 outline-none text-base"></textarea>
-            <button type="button" id="bulk-add-btn" onclick="addBulkStudents()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl text-base flex items-center gap-2">
+          <div class="pro-card rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-users-rectangle"></i></span>
+              <span>إضافة قائمة طلاب دفعة واحدة</span>
+            </h3>
+            <p class="text-xs text-slate-500">الصق أسماء طلاب الفصل (كل اسم في سطر مستقل) وسيقوم النظام بتوليد رقم سري فريد لكل طالب تلقائياً:</p>
+            <textarea id="bulk-students-textarea" rows="3" placeholder="أحمد خالد&#10;سعد عبدالله&#10;فيصل عبدالعزيز" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-sky-600 outline-none font-semibold text-sm leading-relaxed"></textarea>
+            <button type="button" id="bulk-add-btn" onclick="addBulkStudents()" class="w-full btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-2xl text-base flex items-center justify-center gap-2">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>إضافة القائمة وتوليد الأرقام السرية فوراً</span>
+              <span>إضافة القائمة وتوليد الأرقام السرية</span>
             </button>
           </div>
         </div>
 
         <!-- جدول الطلاب المسجلين -->
-        <div class="pro-card rounded-3xl p-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 class="text-xl font-bold text-slate-900">قائمة أبطال الفصل (<span id="total-students-label">0</span> طالب)</h3>
-              <p class="text-sm text-slate-500">ابحث بالاسم أو الرقم السري، أو انسخ القائمة كاملة لمشاركتها مع الطلاب</p>
-            </div>
+        <div class="pro-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">
+              قائمة الطلاب المسجلين (<span id="total-students-label" class="text-sky-600">0</span> طالب)
+            </h3>
             <div class="flex flex-wrap gap-2">
-              <button onclick="copyStudentsList()" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
-                <i class="fa-solid fa-copy"></i>
-                <span>نسخ الأسماء والأرقام السرية</span>
+              <button type="button" onclick="copyStudentsList()" class="bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition">
+                <i class="fa-regular fa-copy"></i>
+                <span>نسخ الأسماء والأرقام</span>
               </button>
-              <button onclick="confirmDeleteAllStudents()" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition">
+              <button type="button" onclick="confirmDeleteAllStudents()" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-trash-can"></i>
                 <span>حذف الكل</span>
               </button>
             </div>
           </div>
 
-          <!-- شريط البحث السريع عن الطالب -->
-          <div class="mb-4 relative">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-4 top-1/2 -translate-y-1/2"></i>
-            <input
-              type="text"
-              id="student-search-input"
-              oninput="handleStudentSearch(this.value)"
-              placeholder="بحث سريع باسم الطالب أو الرقم السري (مثال: محمد أو 4821)..."
-              class="w-full pr-11 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-sky-500 outline-none text-sm sm:text-base transition"
-            />
+          <div>
+            <input type="text" oninput="handleStudentSearch(this.value)" placeholder="🔍 ابحث باسم الطالب أو الرقم السري..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-sky-600 outline-none text-sm font-semibold" />
           </div>
 
           <div class="overflow-x-auto rounded-2xl border border-slate-200">
             <table class="w-full text-right border-collapse">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-sm font-bold">
-                  <th class="p-3.5 w-14">#</th>
-                  <th class="p-3.5">اسم الطالب</th>
-                  <th class="p-3.5 text-center">الرقم السري الخاص</th>
-                  <th class="p-3.5 text-center w-36">الإجراءات</th>
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs sm:text-sm">
+                <tr>
+                  <th class="p-3.5 font-bold w-14">#</th>
+                  <th class="p-3.5 font-bold">اسم الطالب</th>
+                  <th class="p-3.5 font-bold text-center">الرقم السري (اضغط للنسخ)</th>
+                  <th class="p-3.5 font-bold text-center w-28">إجراء</th>
                 </tr>
               </thead>
-              <tbody id="students-table-body" class="divide-y divide-slate-100 text-base">
-                <!-- يتم تعبئتها ديناميكياً -->
+              <tbody id="students-table-body" class="divide-y divide-slate-100 text-sm sm:text-base">
+                <!-- يتم حقن صفوف الطلاب هنا -->
               </tbody>
             </table>
           </div>
 
-          <!-- شريط التنقل بين الصفحات للأعداد الكبيرة -->
-          <div id="students-pagination" class="hidden mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <span id="students-page-info" class="text-slate-600 font-semibold"></span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="changeStudentsPage(-1)" id="students-prev-btn" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 disabled:opacity-40">السابق</button>
-              <button type="button" onclick="changeStudentsPage(1)" id="students-next-btn" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 disabled:opacity-40">التالي</button>
+          <div id="students-pagination" class="hidden flex flex-wrap items-center justify-between gap-3 pt-2 text-xs sm:text-sm text-slate-600">
+            <span id="students-page-info" class="font-semibold"></span>
+            <div class="flex gap-2">
+              <button type="button" id="students-prev-btn" onclick="changeStudentsPage(-1)" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 font-bold">السابق</button>
+              <button type="button" id="students-next-btn" onclick="changeStudentsPage(1)" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 font-bold">التالي</button>
             </div>
           </div>
         </div>
       </div>
 
       <!-- ======================================================= -->
-      <!-- تبويب 3: النتائج ولوحة الترتيب (Leaderboard)            -->
+      <!-- تبويب 3: النتائج ولوحة الترتيب الفورية                  -->
       <!-- ======================================================= -->
       <div id="teacher-tab-results" class="hidden space-y-6">
-        <div class="pro-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex flex-wrap items-center gap-3">
-            <label for="results-session-select" class="font-bold text-slate-800 text-base">عرض نتائج الجولة:</label>
-            <select id="results-session-select" onchange="renderLeaderboard()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-sm sm:text-base text-slate-800 outline-none focus:border-sky-600">
-              <option value="">-- لا توجد جولات مرسلة بعد --</option>
+        <div class="pro-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex-1 min-w-[240px]">
+            <label for="results-session-select" class="block text-xs font-bold text-slate-500 mb-1">اختر الجولة لعرض نتائج الطلاب:</label>
+            <select id="results-session-select" onchange="renderLeaderboard()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-sm sm:text-base text-slate-800 outline-none focus:border-sky-600">
+              <option value="">-- جاري تحميل الجولات --</option>
             </select>
           </div>
-
-          <button onclick="copyResultsReport()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2">
-            <i class="fa-solid fa-share-nodes"></i>
-            <span>نسخ تقرير الفائزين والدرجات</span>
+          <button type="button" onclick="copyResultsReport()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-2xl text-sm flex items-center gap-2">
+            <i class="fa-regular fa-copy"></i>
+            <span>نسخ تقرير النتائج</span>
           </button>
         </div>
 
-        <!-- شريط الإعلان التلقائي عن بطل الجولة ومعيار الفوز -->
-        <div id="winner-banner" class="hidden bg-gradient-to-l from-amber-500 via-amber-400 to-yellow-400 text-slate-950 rounded-3xl p-5 sm:p-6 shadow-lg border border-amber-300 flex-col sm:flex-row items-center justify-between gap-4">
-          <div class="flex items-center gap-4 text-center sm:text-right">
-            <div class="w-14 h-14 rounded-2xl bg-white/90 text-amber-600 flex items-center justify-center text-3xl shadow shrink-0">
-              👑
-            </div>
+        <!-- بطاقة الفائز بالمركز الأول -->
+        <div id="winner-banner" class="hidden bg-gradient-to-l from-amber-500 via-yellow-500 to-amber-600 text-slate-950 rounded-3xl p-5 sm:p-6 shadow-lg items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-white/90 text-4xl flex items-center justify-center shadow">🏆</div>
             <div>
-              <div class="inline-flex items-center gap-1.5 bg-slate-900/10 text-slate-900 px-3 py-0.5 rounded-full text-xs font-bold mb-1">
-                <span>⚡ معيار الفوز: الأكثر إجابات صحيحة + الأسرع في الحل</span>
-              </div>
-              <h4 class="text-xl sm:text-2xl font-bold">
-                الفائز بالمركز الأول: <span id="winner-banner-name" class="underline decoration-slate-900/40">-</span>
-              </h4>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-950">بطل الجولة الأسرع والأكثر دقة</div>
+              <h4 id="winner-banner-name" class="text-2xl sm:text-3xl font-bold text-slate-950">اسم البطل</h4>
+              <p id="winner-banner-stats" class="text-sm font-bold text-amber-950 mt-0.5"></p>
             </div>
-          </div>
-          <div class="bg-white/90 px-5 py-2.5 rounded-2xl text-center shadow-sm shrink-0">
-            <div id="winner-banner-stats" class="text-base sm:text-lg font-bold text-emerald-800">-</div>
           </div>
         </div>
 
-        <!-- منصة التتويج للمراكز الثلاثة الأولى -->
-        <div id="podium-container" class="hidden grid-cols-1 md:grid-cols-3 gap-5 items-end pt-4">
-          <!-- المركز الثاني -->
-          <div id="podium-2" class="order-2 md:order-1 bg-gradient-to-b from-slate-100 via-white to-white border-2 border-slate-300 rounded-3xl p-5 text-center shadow-md">
-            <div class="text-5xl mb-2">🥈</div>
-            <div class="inline-block bg-slate-200/80 text-slate-800 px-3 py-0.5 rounded-full text-xs font-bold mb-1.5">المركز الثاني</div>
-            <h4 id="podium-2-name" class="text-xl font-bold text-slate-900 truncate">-</h4>
-            <p id="podium-2-score" class="text-base font-bold text-sky-700 mt-1">-</p>
-            <p id="podium-2-time" class="text-xs text-slate-500 mt-0.5">-</p>
+        <!-- منصة التتويج للمراكز الثلاثة الأولى في الجولة -->
+        <div id="podium-container" class="hidden grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div class="pro-card rounded-3xl p-5 text-center border-2 border-slate-300 bg-gradient-to-b from-slate-50 to-white order-2 md:order-1">
+            <div class="text-4xl mb-2">🥈</div>
+            <div class="text-xs font-bold text-slate-500 mb-1">المركز الثاني</div>
+            <h5 id="podium-2-name" class="text-lg font-bold text-slate-900">-</h5>
+            <div id="podium-2-score" class="text-sm font-bold text-emerald-700 mt-1">-</div>
+            <div id="podium-2-time" class="text-xs text-slate-500 mt-0.5"></div>
           </div>
 
-          <!-- المركز الأول -->
-          <div id="podium-1" class="order-1 md:order-2 bg-gradient-to-b from-amber-100/90 via-amber-50/40 to-white border-2 border-amber-400 rounded-3xl p-6 text-center shadow-xl md:-translate-y-3 relative">
-            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-l from-amber-500 to-yellow-500 text-white px-4 py-0.5 rounded-full text-xs font-bold shadow">بطل التحدي</div>
-            <div class="text-6xl mb-2 animate-bounce-slow">🏆</div>
-            <div class="inline-block bg-amber-200/80 text-amber-900 px-3 py-0.5 rounded-full text-xs font-bold mb-1.5">المركز الأول</div>
-            <h4 id="podium-1-name" class="text-2xl font-bold text-slate-900 truncate">-</h4>
-            <p id="podium-1-score" class="text-lg font-bold text-emerald-700 mt-1">-</p>
-            <p id="podium-1-time" class="text-xs text-slate-600 mt-0.5">-</p>
+          <div class="pro-card rounded-3xl p-6 text-center border-2 border-amber-400 bg-gradient-to-b from-amber-50 to-white shadow-lg order-1 md:order-2">
+            <div class="text-5xl mb-2">🥇</div>
+            <div class="text-xs font-bold text-amber-700 mb-1">المركز الأول</div>
+            <h5 id="podium-1-name" class="text-xl font-bold text-slate-900">-</h5>
+            <div id="podium-1-score" class="text-base font-bold text-emerald-700 mt-1">-</div>
+            <div id="podium-1-time" class="text-xs text-slate-600 mt-0.5"></div>
           </div>
 
-          <!-- المركز الثالث -->
-          <div id="podium-3" class="order-3 bg-gradient-to-b from-orange-100/80 via-white to-white border-2 border-orange-300 rounded-3xl p-5 text-center shadow-md">
-            <div class="text-5xl mb-2">🥉</div>
-            <div class="inline-block bg-orange-200/80 text-orange-900 px-3 py-0.5 rounded-full text-xs font-bold mb-1.5">المركز الثالث</div>
-            <h4 id="podium-3-name" class="text-xl font-bold text-slate-900 truncate">-</h4>
-            <p id="podium-3-score" class="text-base font-bold text-sky-700 mt-1">-</p>
-            <p id="podium-3-time" class="text-xs text-slate-500 mt-0.5">-</p>
+          <div class="pro-card rounded-3xl p-5 text-center border-2 border-orange-200 bg-gradient-to-b from-orange-50/60 to-white order-3">
+            <div class="text-4xl mb-2">🥉</div>
+            <div class="text-xs font-bold text-orange-700 mb-1">المركز الثالث</div>
+            <h5 id="podium-3-name" class="text-lg font-bold text-slate-900">-</h5>
+            <div id="podium-3-score" class="text-sm font-bold text-emerald-700 mt-1">-</div>
+            <div id="podium-3-time" class="text-xs text-slate-500 mt-0.5"></div>
           </div>
         </div>
 
-        <!-- جدول الترتيب الشامل لجميع الطلاب -->
-        <div class="pro-card rounded-3xl p-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h3 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-ranking-star text-sky-600"></i>
-              <span>الترتيب التفصيلي للفائزين (الأكثر إجابات صحيحة ثم الأسرع في الحل)</span>
-            </h3>
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              <input
-                type="text"
-                id="leaderboard-search-input"
-                oninput="handleLeaderboardFilterChange()"
-                placeholder="بحث باسم الطالب..."
-                class="flex-1 sm:w-52 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-sky-500 outline-none text-sm"
-              />
-              <select
-                id="leaderboard-status-filter"
-                onchange="handleLeaderboardFilterChange()"
-                class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold text-sm text-slate-700 outline-none focus:border-sky-500"
-              >
-                <option value="all">جميع الطلاب</option>
-                <option value="finished">أنهى اللعبة ✅</option>
-                <option value="pending">لم ينهِ بعد ⏳</option>
-              </select>
-            </div>
+        <!-- جدول نتائج جميع الطلاب -->
+        <div class="pro-card rounded-3xl p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="leaderboard-search-input" oninput="handleLeaderboardFilterChange()" placeholder="🔍 ابحث باسم الطالب..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-sky-600 outline-none text-sm font-semibold" />
+            <select id="leaderboard-status-filter" onchange="handleLeaderboardFilterChange()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-sm text-slate-700 outline-none">
+              <option value="all">جميع الطلاب</option>
+              <option value="finished">أنهوا اللعبة فقط ✅</option>
+              <option value="pending">لم ينهوا بعد ⏳</option>
+            </select>
           </div>
 
           <div class="overflow-x-auto rounded-2xl border border-slate-200">
             <table class="w-full text-right border-collapse">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-sm font-bold">
-                  <th class="p-3.5 w-24">الترتيب</th>
-                  <th class="p-3.5">اسم الطالب</th>
-                  <th class="p-3.5 text-center">الحالة</th>
-                  <th class="p-3.5 text-center">الإجابات الصحيحة</th>
-                  <th class="p-3.5 text-center">سرعة الحل (الزمن)</th>
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs sm:text-sm">
+                <tr>
+                  <th class="p-3.5 font-bold w-20">الترتيب</th>
+                  <th class="p-3.5 font-bold">اسم الطالب</th>
+                  <th class="p-3.5 font-bold text-center">الحالة</th>
+                  <th class="p-3.5 font-bold text-center">الدرجة</th>
+                  <th class="p-3.5 font-bold text-center">سرعة الحل</th>
                 </tr>
               </thead>
-              <tbody id="leaderboard-table-body" class="divide-y divide-slate-100 text-base">
-                <!-- يتم تعبئتها ديناميكياً -->
+              <tbody id="leaderboard-table-body" class="divide-y divide-slate-100 text-sm sm:text-base">
+                <!-- يتم حقن نتائج الطلاب هنا -->
               </tbody>
             </table>
           </div>
 
-          <div id="leaderboard-pagination" class="hidden mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <span id="leaderboard-page-info" class="text-slate-600 font-semibold"></span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="changeLeaderboardPage(-1)" id="leaderboard-prev-btn" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 disabled:opacity-40">السابق</button>
-              <button type="button" onclick="changeLeaderboardPage(1)" id="leaderboard-next-btn" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 disabled:opacity-40">التالي</button>
+          <div id="leaderboard-pagination" class="hidden flex flex-wrap items-center justify-between gap-3 pt-2 text-xs sm:text-sm text-slate-600">
+            <span id="leaderboard-page-info" class="font-semibold"></span>
+            <div class="flex gap-2">
+              <button type="button" id="leaderboard-prev-btn" onclick="changeLeaderboardPage(-1)" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 font-bold">السابق</button>
+              <button type="button" id="leaderboard-next-btn" onclick="changeLeaderboardPage(1)" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 font-bold">التالي</button>
             </div>
           </div>
         </div>
       </div>
 
       <!-- ======================================================= -->
-      <!-- تبويب 4: إعدادات المعلم                                 -->
+      <!-- تبويب 4: إدارة لوحة الشرف (3 طلاب متساوون)             -->
+      <!-- ======================================================= -->
+      <div id="teacher-tab-champions" class="hidden space-y-6">
+        <div class="pro-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+              <span class="text-2xl">👑</span>
+              <span>إدارة لوحة الشرف</span>
+            </h3>
+            <p class="text-sm text-slate-500 mt-0.5">أضف صور وأسماء ثلاثة طلاب متميزين ليظهروا بالتساوي في لوحة الشرف دون ترتيب مراكز</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="autofillChampionsFromLatestSession()" class="btn-3d bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>جلب أسماء ٣ متميزين من آخر جولة</span>
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="saveDailyChampions(event)" class="space-y-6">
+          <div class="pro-card rounded-3xl p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-8">
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">عنوان اللوحة:</label>
+              <input type="text" id="champions-board-title" value="لوحة الشرف" placeholder="لوحة الشرف" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 outline-none font-bold text-base" />
+            </div>
+            <div class="md:col-span-4 flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+              <label for="champions-board-visible" class="font-bold text-sm text-amber-950 cursor-pointer">إظهار لوحة الشرف للطلاب:</label>
+              <input type="checkbox" id="champions-board-visible" checked class="w-5 h-5 accent-emerald-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <datalist id="registered-students-datalist"></datalist>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- بطاقة الطالب 1 -->
+            <div class="pro-card rounded-3xl p-5 border-2 border-amber-300 bg-gradient-to-b from-amber-50/60 to-white space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 bg-amber-500 text-white px-3.5 py-1 rounded-full text-xs font-bold">⭐ بطل في لوحة الشرف</span>
+                <div id="champ-preview-1" class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-amber-400 bg-white shadow-sm flex items-center justify-center"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب:</label>
+                <input type="text" id="champ-name-1" list="registered-students-datalist" placeholder="اكتب أو اختر اسم الطالب..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-base focus:border-amber-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رابط صورة الطالب (اختياري):</label>
+                <input type="url" id="champ-photo-1" oninput="updateChampionFormPreview(1)" placeholder="https://example.com/photo.jpg" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-left" dir="ltr" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">أو اختر صورة رمزية للطالب:</label>
+                <div id="champ-avatars-1" class="grid grid-cols-6 gap-1.5"></div>
+                <input type="hidden" id="champ-preset-1" value="boy_crown" />
+              </div>
+            </div>
+
+            <!-- بطاقة الطالب 2 -->
+            <div class="pro-card rounded-3xl p-5 border-2 border-amber-300 bg-gradient-to-b from-amber-50/60 to-white space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 bg-amber-500 text-white px-3.5 py-1 rounded-full text-xs font-bold">⭐ بطل في لوحة الشرف</span>
+                <div id="champ-preview-2" class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-amber-400 bg-white shadow-sm flex items-center justify-center"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب:</label>
+                <input type="text" id="champ-name-2" list="registered-students-datalist" placeholder="اكتب أو اختر اسم الطالب..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-base focus:border-amber-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رابط صورة الطالب (اختياري):</label>
+                <input type="url" id="champ-photo-2" oninput="updateChampionFormPreview(2)" placeholder="https://example.com/photo.jpg" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-left" dir="ltr" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">أو اختر صورة رمزية للطالب:</label>
+                <div id="champ-avatars-2" class="grid grid-cols-6 gap-1.5"></div>
+                <input type="hidden" id="champ-preset-2" value="boy_star" />
+              </div>
+            </div>
+
+            <!-- بطاقة الطالب 3 -->
+            <div class="pro-card rounded-3xl p-5 border-2 border-amber-300 bg-gradient-to-b from-amber-50/60 to-white space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 bg-amber-500 text-white px-3.5 py-1 rounded-full text-xs font-bold">⭐ بطل في لوحة الشرف</span>
+                <div id="champ-preview-3" class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-amber-400 bg-white shadow-sm flex items-center justify-center"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب:</label>
+                <input type="text" id="champ-name-3" list="registered-students-datalist" placeholder="اكتب أو اختر اسم الطالب..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-base focus:border-amber-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رابط صورة الطالب (اختياري):</label>
+                <input type="url" id="champ-photo-3" oninput="updateChampionFormPreview(3)" placeholder="https://example.com/photo.jpg" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-left" dir="ltr" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">أو اختر صورة رمزية للطالب:</label>
+                <div id="champ-avatars-3" class="grid grid-cols-6 gap-1.5"></div>
+                <input type="hidden" id="champ-preset-3" value="boy_rocket" />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full btn-3d bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-4 rounded-2xl text-lg flex items-center justify-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>حفظ ونشر لوحة الشرف الآن</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- تبويب 5: إعدادات المعلم                                 -->
       <!-- ======================================================= -->
       <div id="teacher-tab-settings" class="hidden max-w-xl mx-auto pro-card rounded-3xl p-6 sm:p-8 space-y-6">
         <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2.5">
@@ -772,9 +891,9 @@
 
         <div class="pt-5 border-t border-slate-200">
           <h4 class="font-bold text-base text-slate-800 mb-1.5">إعادة تحميل الألعاب النموذجية الجاهزة</h4>
-          <p class="text-sm text-slate-500 mb-3">في حال قمت بحذف الألعاب النموذجية الثلاث وترغب في استعادتها إلى مكتبتك:</p>
+          <p class="text-sm text-slate-500 mb-3">في حال قمت بحذف الألعاب النموذجية وترغب في استعادتها إلى مكتبتك:</p>
           <button type="button" onclick="restoreDefaultGames()" class="bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold px-4 py-2.5 rounded-xl text-sm transition">
-            <i class="fa-solid fa-rotate-left ml-1"></i> استعادة الألعاب النموذجية الثلاث
+            <i class="fa-solid fa-rotate-left ml-1"></i> استعادة جميع الألعاب النموذجية
           </button>
         </div>
       </div>
@@ -818,6 +937,17 @@
         <div class="inline-flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-2.5 rounded-full text-sm font-bold">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span>الشاشة متصلة ومستعدة.. ستبدأ اللعبة تلقائياً فور إرسالها</span>
+        </div>
+
+        <!-- عرض لوحة الشرف في شاشة انتظار الطالب -->
+        <div id="student-waiting-champions" class="hidden pt-4 border-t border-slate-100 text-right">
+          <div class="text-center mb-4">
+            <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 px-3.5 py-1 rounded-full text-xs font-bold">
+              <span>👑</span>
+              <span id="student-champions-subtitle">لوحة الشرف</span>
+            </span>
+          </div>
+          <div id="student-champions-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
         </div>
       </div>
 
@@ -965,8 +1095,12 @@
             <label class="block text-sm font-bold text-slate-700 mb-1">نمط اللعبة التفاعلية:</label>
             <select id="editor-game-type" onchange="handleEditorTypeChange()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:border-sky-600 outline-none font-bold text-base">
               <option value="mcq">اختيار من متعدد (بطاقات تفاعلية)</option>
-              <option value="sorting">سلال التصنيف الذكية</option>
-              <option value="missing">أكمل الحرف أو الحركة الناقصة</option>
+              <option value="shooter">مسدس التصويب على الإجابة الصحيحة 🎯</option>
+              <option value="balloons">فرقعة البالون الصحيح 🎈</option>
+              <option value="rocket">سباق الصاروخ الفضائي 🚀</option>
+              <option value="sorting">سلال التصنيف الذكية 🧺</option>
+              <option value="missing">أكمل الحرف أو الحركة الناقصة 🧩</option>
+              <option value="wordbuilder">تركيب الكلمة من الحروف المبعثرة 🔤</option>
             </select>
           </div>
         </div>
@@ -1154,6 +1288,7 @@
       sessionsHistory: [], // سجل الجولات المرسلة
       submissions: [], // إجابات الطلاب في الجلسات (تُحمّل للمعلم فقط لتخفيف الحمل على الطلاب)
       studentOwnSubmission: null, // نتيجة الطالب الحالي فقط
+      dailyChampions: null, // بيانات لوحة شرف أفضل 3 طلاب اليوم
       soundEnabled: true,
 
       // ترقيم الصفحات والبحث لتسريع العرض عند وجود 50-200+ طالب
@@ -1275,6 +1410,42 @@
             osc.start(now + times[i]);
             osc.stop(now + times[i] + 0.36);
           });
+        } else if (type === 'laser') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(1150, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        } else if (type === 'pop') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.06);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'rocket') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.32);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.35);
         }
       } catch (e) {
         // تجاهل أخطاء الصوت في حال عدم تفاعل المستخدم بعد
@@ -1440,6 +1611,106 @@
             }
           ],
           createdAt: 1700000003000
+        },
+        {
+          id: 'sample_game_4',
+          title: 'مسدس التصويب: اللام الشمسية والقمرية',
+          type: 'shooter',
+          description: 'صوّب المسدس وأطلق الليزر نحو الهدف الذي يحمل الإجابة الصحيحة!',
+          questions: [
+            {
+              prompt: 'أَطْلِقْ عَلَى الْكَلِمَةِ الَّتِي تَبْدَأُ بِـ (لَامٍ شَمْسِيَّةٍ):',
+              options: ['الْقَمَرُ', 'الشَّمْسُ', 'الْكِتَابُ'],
+              correctIndex: 1
+            },
+            {
+              prompt: 'أَطْلِقْ عَلَى الْكَلِمَةِ الَّتِي تَبْدَأُ بِـ (لَامٍ قَمَرِيَّةٍ):',
+              options: ['التُّفَّاحُ', 'السَّمَاءُ', 'الْمَدْرَسَةُ'],
+              correctIndex: 2
+            },
+            {
+              prompt: 'أَطْلِقْ عَلَى الْكَلِمَةِ الَّتِي تَبْدَأُ بِـ (لَامٍ شَمْسِيَّةٍ):',
+              options: ['النَّجْمُ', 'الْبَيْتُ', 'الْعِلْمُ'],
+              correctIndex: 0
+            },
+            {
+              prompt: 'أَطْلِقْ عَلَى الْكَلِمَةِ الَّتِي تَبْدَأُ بِـ (لَامٍ قَمَرِيَّةٍ):',
+              options: ['الدَّرْسُ', 'الْحَدِيقَةُ', 'الطَّالِبُ'],
+              correctIndex: 1
+            }
+          ],
+          createdAt: 1700000004000
+        },
+        {
+          id: 'sample_game_5',
+          title: 'بالونات المهارات: المفرد والمثنى والجمع',
+          type: 'balloons',
+          description: 'فَقِّعِ الْبَالُونَ الطَّائِرَ الَّذِي يَحْمِلُ الْإِجَابَةَ الصَّحِيحَةَ!',
+          questions: [
+            {
+              prompt: 'فَقِّعِ الْبَالُونَ الَّذِي يَدُلُّ عَلَى (الْمُثَنَّى):',
+              options: ['قَلَمٌ', 'قَلَمَانِ', 'أَقْلَامٌ'],
+              correctIndex: 1
+            },
+            {
+              prompt: 'فَقِّعِ الْبَالُونَ الَّذِي يَدُلُّ عَلَى (الْجَمْعِ):',
+              options: ['مُعَلِّمُونَ', 'مُعَلِّمٌ', 'مُعَلِّمَانِ'],
+              correctIndex: 0
+            },
+            {
+              prompt: 'فَقِّعِ الْبَالُونَ الَّذِي يَدُلُّ عَلَى (الْمُفْرَدِ):',
+              options: ['كُتُبٌ', 'كِتَابَانِ', 'كِتَابٌ'],
+              correctIndex: 2
+            },
+            {
+              prompt: 'مَا مُثَنَّى كَلِمَةِ «طَالِبَةٌ»؟',
+              options: ['طَالِبَاتٌ', 'طَالِبَتَانِ', 'طُلَّابٌ'],
+              correctIndex: 1
+            }
+          ],
+          createdAt: 1700000005000
+        },
+        {
+          id: 'sample_game_6',
+          title: 'سباق الصاروخ الفضائي: أقسام الكلمة',
+          type: 'rocket',
+          description: 'ادفع صاروخك الفضائي نحو الكوكب باختيار نوع الكلمة الصحيح!',
+          questions: [
+            {
+              prompt: 'كَلِمَةُ «يَكْتُبُ» هِيَ:',
+              options: ['فِعْلٌ', 'اسْمٌ', 'حَرْفٌ'],
+              correctIndex: 0
+            },
+            {
+              prompt: 'كَلِمَةُ «فِي» هِيَ:',
+              options: ['اسْمٌ', 'حَرْفٌ', 'فِعْلٌ'],
+              correctIndex: 1
+            },
+            {
+              prompt: 'كَلِمَةُ «عُصْفُورٌ» هِيَ:',
+              options: ['فِعْلٌ', 'حَرْفٌ', 'اسْمٌ'],
+              correctIndex: 2
+            },
+            {
+              prompt: 'كَلِمَةُ «ذَهَبَ» هِيَ:',
+              options: ['فِعْلٌ مَاضٍ', 'فِعْلُ أَمْرٍ', 'حَرْفُ جَرٍّ'],
+              correctIndex: 0
+            }
+          ],
+          createdAt: 1700000006000
+        },
+        {
+          id: 'sample_game_7',
+          title: 'تركيب الكلمات المشكولة',
+          type: 'wordbuilder',
+          description: 'رتّب الحروف المشكولة بالترتيب الصحيح لبناء الكلمة المطلوبة',
+          questions: [
+            { targetWord: 'مَدْرَسَةٌ', hint: 'الْمَكَانُ الَّذِي نَتَعَلَّمُ فِيهِ الْعِلْمَ النَّافِعَ' },
+            { targetWord: 'عُصْفُورٌ', hint: 'طَائِرٌ صَغِيرٌ يَطِيرُ فِي السَّمَاءِ' },
+            { targetWord: 'مُعَلِّمٌ', hint: 'يَشْرَحُ الدَّرْسَ لِلطُّلَّابِ فِي الصَّفِّ' },
+            { targetWord: 'حَدِيقَةٌ', hint: 'مَكَانٌ جَمِيلٌ مَلِيءٌ بِالْأَشْجَارِ وَالْأَزْهَارِ' }
+          ],
+          createdAt: 1700000007000
         }
       ];
     }
@@ -1500,11 +1771,22 @@
           if (snap.exists()) {
             const data = snap.data();
             if (data.teacherPin) state.teacherPin = String(data.teacherPin);
+            // إضافة الألعاب الجديدة للمكتبة تلقائياً مرة واحدة دون المساس بألعاب المعلم السابقة
+            if ((data.sampleVersion || 1) < 2) {
+              await setDoc(configRef, { sampleVersion: 2, updatedAt: Date.now() }, { merge: true });
+              const defaults = getDefaultSampleGames();
+              for (const g of defaults) {
+                if (['sample_game_4', 'sample_game_5', 'sample_game_6', 'sample_game_7'].includes(g.id)) {
+                  await setDoc(publicDoc('games', g.id), g);
+                }
+              }
+            }
           } else {
             // تهيئة أولية لمرة واحدة
             await setDoc(configRef, {
               teacherPin: '1952',
               initializedSamples: true,
+              sampleVersion: 2,
               updatedAt: Date.now()
             });
             const defaults = getDefaultSampleGames();
@@ -1514,6 +1796,14 @@
           }
         }, (err) => console.error('Settings sync error:', err));
 
+        // 1.ب الاستماع الفوري للوحة شرف أفضل 3 طلاب في منافسات اليوم
+        const championsRef = publicDoc('settings', 'daily_champions');
+        onSnapshot(championsRef, (snap) => {
+          state.dailyChampions = snap.exists() ? snap.data() : null;
+          renderDailyChampionsShowcase();
+          populateChampionsTeacherForm();
+        }, (err) => console.error('Champions sync error:', err));
+
         // 2. الاستماع الفوري لقائمة الطلاب
         onSnapshot(publicCol('students'), (snapshot) => {
           const list = [];
@@ -1521,6 +1811,7 @@
           list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
           state.students = list;
           renderStudentsTable();
+          updateStudentsDatalist();
           updateTeacherKPIs();
           updateLiveBannerStats();
           if (state.role === 'teacher') renderLeaderboard();
@@ -1724,21 +2015,25 @@
     // ---------------------------------------------------------
     window.switchTeacherTab = function(tabName) {
       playSound('click');
-      ['games', 'students', 'results', 'settings'].forEach((t) => {
+      ['games', 'students', 'results', 'champions', 'settings'].forEach((t) => {
         const panel = document.getElementById(`teacher-tab-${t}`);
         const btn = document.getElementById(`tab-btn-${t}`);
+        if (!panel || !btn) return;
         if (t === tabName) {
           panel.classList.remove('hidden');
-          btn.className = 'teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 transition bg-sky-600 text-white shadow';
+          btn.className = 'teacher-tab-btn flex-1 min-w-[140px] py-3 px-3.5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-sky-600 text-white shadow';
         } else {
           panel.classList.add('hidden');
-          btn.className = 'teacher-tab-btn flex-1 min-w-[150px] py-3 px-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100';
+          btn.className = 'teacher-tab-btn flex-1 min-w-[140px] py-3 px-3.5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100';
         }
       });
 
       if (tabName === 'results') {
         updateResultsSessionDropdown();
         renderLeaderboard();
+      } else if (tabName === 'champions') {
+        initChampionAvatarPickers();
+        populateChampionsTeacherForm();
       }
     };
 
@@ -1771,7 +2066,7 @@
       for (const g of defaults) {
         await setDoc(publicDoc('games', g.id), g);
       }
-      showToast('تمت استعادة الألعاب النموذجية الثلاث بنجاح', 'success');
+      showToast('تمت استعادة جميع الألعاب النموذجية السبع بنجاح', 'success');
     };
 
     // ---------------------------------------------------------
@@ -2053,8 +2348,12 @@
     // ---------------------------------------------------------
     const gameTypeMeta = {
       mcq: { label: 'اختيار من متعدد', icon: 'fa-list-check', color: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'from-sky-500 to-blue-600' },
+      shooter: { label: 'مسدس التصويب 🎯', icon: 'fa-crosshairs', color: 'bg-rose-50 text-rose-700 border-rose-200', accent: 'from-rose-500 to-red-600' },
+      balloons: { label: 'فرقعة البالونات 🎈', icon: 'fa-burst', color: 'bg-purple-50 text-purple-700 border-purple-200', accent: 'from-purple-500 to-pink-600' },
+      rocket: { label: 'سباق الصاروخ 🚀', icon: 'fa-rocket', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', accent: 'from-indigo-500 to-cyan-600' },
       sorting: { label: 'سلال التصنيف الذكية', icon: 'fa-boxes-stacked', color: 'bg-amber-50 text-amber-800 border-amber-200', accent: 'from-amber-500 to-orange-500' },
-      missing: { label: 'أكمل الحرف / الحركة', icon: 'fa-puzzle-piece', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', accent: 'from-emerald-500 to-teal-600' }
+      missing: { label: 'أكمل الحرف / الحركة', icon: 'fa-puzzle-piece', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', accent: 'from-emerald-500 to-teal-600' },
+      wordbuilder: { label: 'تركيب الكلمة 🔤', icon: 'fa-font', color: 'bg-teal-50 text-teal-800 border-teal-200', accent: 'from-teal-500 to-emerald-600' }
     };
 
     function renderGamesLibrary() {
@@ -2210,14 +2509,21 @@
       const itemDiv = document.createElement('div');
       itemDiv.className = 'editor-q-item bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3 relative';
 
-      if (type === 'mcq') {
+      if (type === 'mcq' || type === 'shooter' || type === 'balloons' || type === 'rocket') {
+        const typeTitle = type === 'shooter'
+          ? 'هدف التصويب'
+          : type === 'balloons'
+            ? 'سؤال البالونات'
+            : type === 'rocket'
+              ? 'محطة الصاروخ'
+              : 'اختيار من متعدد';
         const prompt = existingData ? existingData.prompt : '';
         const opts = existingData ? existingData.options : ['', '', ''];
         const correctIdx = existingData ? existingData.correctIndex : 0;
 
         itemDiv.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="font-bold text-sky-800">السؤال #${index} (اختيار من متعدد)</span>
+            <span class="font-bold text-sky-800">السؤال #${index} (${typeTitle})</span>
             <button type="button" onclick="this.closest('.editor-q-item').remove()" class="text-rose-600 hover:text-rose-800 text-sm font-bold">
               <i class="fa-solid fa-trash"></i> حذف
             </button>
@@ -2232,6 +2538,23 @@
             `).join('')}
           </div>
           <p class="text-xs text-slate-500">* ضع علامة الدائرة بجانب الإجابة الصحيحة</p>
+        `;
+      } else if (type === 'wordbuilder') {
+        const targetWord = existingData ? existingData.targetWord : '';
+        const hint = existingData ? existingData.hint : '';
+
+        itemDiv.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-teal-800">الكلمة المطلوب تركيبها #${index}</span>
+            <button type="button" onclick="this.closest('.editor-q-item').remove()" class="text-rose-600 hover:text-rose-800 text-sm font-bold">
+              <i class="fa-solid fa-trash"></i> حذف
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" class="q-wb-word w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-xl tashkeel-text" placeholder="الكلمة المشكولة (مثال: مَدْرَسَةٌ)" value="${escapeHtml(targetWord)}" />
+            <input type="text" class="q-wb-hint w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" placeholder="تلميح يوضح معنى الكلمة للطالب..." value="${escapeHtml(hint)}" />
+          </div>
+          <p class="text-xs text-slate-500">* سيقوم التطبيق تلقائياً بتفكيك الكلمة إلى حروف مشكولة وبعثرتها للطالب</p>
         `;
       } else if (type === 'sorting') {
         const text = existingData ? existingData.text : '';
@@ -2316,15 +2639,7 @@
           return;
         }
         categories = c3 ? [c1, c2, c3] : [c1, c2];
-
-        for (const el of itemEls) {
-          const text = el.querySelector('.q-sort-word').value.trim();
-          const catIdx = parseInt(el.querySelector('.q-sort-cat').value, 10);
-          if (text) {
-            questions.push({ text, categoryIndex: catIdx >= categories.length ? 0 : catIdx });
-          }
-        }
-      } else if (type === 'mcq') {
+      } else if (type === 'mcq' || type === 'shooter' || type === 'balloons' || type === 'rocket') {
         for (const el of itemEls) {
           const prompt = el.querySelector('.q-prompt').value.trim();
           const optInputs = Array.from(el.querySelectorAll('.q-opt'));
@@ -2335,6 +2650,14 @@
 
           if (prompt && options.length >= 2) {
             questions.push({ prompt, options, correctIndex });
+          }
+        }
+      } else if (type === 'wordbuilder') {
+        for (const el of itemEls) {
+          const targetWord = el.querySelector('.q-wb-word').value.trim();
+          const hint = el.querySelector('.q-wb-hint').value.trim();
+          if (targetWord && splitArabicGraphemes(targetWord).length >= 2) {
+            questions.push({ targetWord, hint });
           }
         }
       } else if (type === 'missing') {
@@ -2424,18 +2747,20 @@
       }
 
       try {
-        // إغلاق أي جلسة نشطة سابقة إن وجدت
+        const now = Date.now();
+        const sessionId = 'session_' + now;
+        const batch = writeBatch(db);
+
+        // إغلاق أي جلسة نشطة سابقة وإرسال الجلسة الجديدة في دفعة واحدة فورية لجميع الطلاب
         for (const s of state.sessionsHistory) {
           if (s.status === 'active') {
-            await updateDoc(publicDoc('sessions', s.id), {
+            batch.update(publicDoc('sessions', s.id), {
               status: 'ended',
-              endedAt: Date.now()
+              endedAt: now
             });
           }
         }
 
-        const now = Date.now();
-        const sessionId = 'session_' + now;
         const sessionData = {
           gameId: game.id,
           gameSnapshot: JSON.stringify(game),
@@ -2448,10 +2773,12 @@
           endsAt: now + durationSeconds * 1000
         };
 
-        await setDoc(publicDoc('sessions', sessionId), sessionData);
+        batch.set(publicDoc('sessions', sessionId), sessionData);
+        await batch.commit();
+
         closeLaunchModal();
         playSound('win');
-        showToast('🚀 تم إرسال اللعبة بنجاح! ظهرت الآن على شاشات جميع الطلاب', 'success');
+        showToast('🚀 تم إرسال اللعبة بنجاح! وصلت الآن لشاشات جميع الطلاب في وقت واحد', 'success');
       } catch (err) {
         console.error(err);
         showToast('تعذر إرسال اللعبة للطلاب', 'error');
@@ -2853,22 +3180,154 @@
       const card = document.getElementById('student-question-card');
       const q = game.questions[qIdx];
 
-      if (game.type === 'mcq') {
+      if (game.type === 'shooter') {
+        const targetColors = [
+          'from-rose-500 to-red-600 border-rose-200',
+          'from-sky-500 to-blue-600 border-sky-200',
+          'from-amber-500 to-orange-600 border-amber-200',
+          'from-emerald-500 to-teal-600 border-emerald-200'
+        ];
         card.innerHTML = `
-          <div class="text-center my-auto py-4">
-            <div class="inline-block bg-sky-100 text-sky-800 px-4 py-1 rounded-full text-sm font-bold mb-4">
-              اختر الإجابة الصحيحة
+          <div id="shooter-arena" class="relative rounded-3xl bg-gradient-to-b from-slate-900 via-slate-800 to-sky-950 text-white p-5 sm:p-7 overflow-hidden min-h-[370px] flex flex-col justify-between border-2 border-slate-700 shadow-inner">
+            <div class="text-center relative z-10">
+              <span class="inline-flex items-center gap-1.5 bg-rose-500/20 border border-rose-400/40 text-rose-200 px-3.5 py-1 rounded-full text-xs font-bold mb-2.5">
+                <i class="fa-solid fa-crosshairs"></i>
+                <span>صوّب المسدس وأطلق على الهدف الصحيح!</span>
+              </span>
+              <h4 class="text-xl sm:text-3xl font-bold text-white tashkeel-text leading-relaxed">
+                ${escapeHtml(q.prompt)}
+              </h4>
             </div>
+
+            <!-- الأهداف المتحركة -->
+            <div class="grid grid-cols-1 sm:grid-cols-${Math.min(q.options.length, 3)} gap-3.5 my-5 relative z-10">
+              ${q.options.map((opt, i) => `
+                <button
+                  type="button"
+                  onclick="fireAtTarget(${i}, ${q.correctIndex}, this)"
+                  style="animation-delay: ${i * 0.35}s"
+                  class="student-opt-btn animate-target group relative bg-gradient-to-b ${targetColors[i % targetColors.length]} border-2 rounded-2xl p-4 sm:p-5 text-center shadow-lg hover:scale-105 active:scale-95 transition cursor-crosshair"
+                >
+                  <div class="w-8 h-8 rounded-full bg-white/20 border-2 border-white/70 flex items-center justify-center mx-auto mb-2 text-xs font-bold">
+                    <i class="fa-solid fa-bullseye"></i>
+                  </div>
+                  <span class="block text-2xl sm:text-3xl font-bold text-white tashkeel-text drop-shadow">
+                    ${escapeHtml(opt)}
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- منصة المسدس الليزري في الأسفل -->
+            <div class="relative z-10 flex flex-col items-center pt-1">
+              <div id="laser-cannon-turret" class="w-16 h-16 rounded-2xl bg-gradient-to-t from-slate-700 to-sky-500 border-2 border-sky-300 shadow-lg flex items-center justify-center text-3xl transition-transform duration-150">
+                🔫
+              </div>
+              <span class="text-[11px] text-sky-300/80 font-semibold mt-1">اضغط على الهدف لإطلاق الليزر مباشرة</span>
+            </div>
+          </div>
+        `;
+      } else if (game.type === 'balloons') {
+        const balloonStyles = [
+          { bg: 'from-rose-400 via-rose-500 to-rose-700', knot: 'border-t-rose-700' },
+          { bg: 'from-sky-400 via-sky-500 to-sky-700', knot: 'border-t-sky-700' },
+          { bg: 'from-amber-400 via-amber-500 to-orange-600', knot: 'border-t-orange-600' },
+          { bg: 'from-emerald-400 via-emerald-500 to-teal-700', knot: 'border-t-teal-700' }
+        ];
+        card.innerHTML = `
+          <div class="rounded-3xl bg-gradient-to-b from-sky-100 via-sky-50 to-white p-5 sm:p-7 border border-sky-200 min-h-[370px] flex flex-col justify-between">
+            <div class="text-center">
+              <span class="inline-flex items-center gap-1.5 bg-purple-100 text-purple-800 px-4 py-1 rounded-full text-xs sm:text-sm font-bold mb-2.5">
+                <span>🎈</span>
+                <span>اضغط على البالون الصحيح لتفجيره!</span>
+              </span>
+              <h4 class="text-xl sm:text-3xl font-bold text-slate-900 tashkeel-text leading-relaxed">
+                ${escapeHtml(q.prompt)}
+              </h4>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-${Math.min(q.options.length, 3)} gap-5 pt-6 pb-2 items-center justify-items-center">
+              ${q.options.map((opt, i) => {
+                const st = balloonStyles[i % balloonStyles.length];
+                return `
+                  <button
+                    type="button"
+                    onclick="popBalloonChoice(${i}, ${q.correctIndex}, this)"
+                    style="animation-delay: ${i * 0.4}s"
+                    class="student-opt-btn animate-balloon group flex flex-col items-center focus:outline-none w-full max-w-[230px]"
+                  >
+                    <div class="w-full min-h-[125px] rounded-[50%_50%_46%_46%/55%_55%_45%_45%] bg-gradient-to-br ${st.bg} text-white shadow-xl border-2 border-white/60 flex items-center justify-center px-4 py-5 relative overflow-hidden group-hover:scale-105 transition">
+                      <div class="absolute top-3 right-5 w-5 h-9 rounded-full bg-white/30 rotate-25 pointer-events-none"></div>
+                      <span class="text-2xl sm:text-3xl font-bold tashkeel-text drop-shadow text-center">
+                        ${escapeHtml(opt)}
+                      </span>
+                    </div>
+                    <div class="w-0 h-0 border-l-[9px] border-l-transparent border-r-[9px] border-r-transparent border-t-[11px] ${st.knot}"></div>
+                    <div class="w-0.5 h-8 bg-slate-400/70"></div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (game.type === 'rocket') {
+        const rocketProgress = Math.min(92, Math.round((qIdx / totalQ) * 85) + 6);
+        card.innerHTML = `
+          <div class="space-y-5">
+            <!-- مسار سباق الصاروخ إلى الكوكب -->
+            <div class="bg-slate-900 rounded-2xl p-4 border border-slate-700 relative overflow-hidden">
+              <div class="flex items-center justify-between text-xs text-slate-300 font-bold mb-2">
+                <span>🌍 نقطة الانطلاق</span>
+                <span>محطة ${qIdx + 1} من ${totalQ}</span>
+                <span>🪐 كوكب التفوق</span>
+              </div>
+              <div class="w-full h-10 bg-slate-800/90 rounded-full relative flex items-center px-3 border border-slate-700">
+                <div class="h-2 bg-gradient-to-l from-amber-400 via-sky-400 to-transparent rounded-full transition-all duration-500" style="width: ${rocketProgress}%"></div>
+                <div id="space-rocket-ship" class="text-3xl transition-all duration-500 -mr-3" style="transform: scaleX(-1);">🚀</div>
+                <span class="text-2xl mr-auto">🪐</span>
+              </div>
+            </div>
+
+            <div class="text-center py-2">
+              <span class="inline-block bg-indigo-100 text-indigo-800 px-4 py-1 rounded-full text-xs sm:text-sm font-bold mb-3">
+                🚀 اختر الوقود الصحيح لدفع الصاروخ للأمام
+              </span>
+              <h4 class="text-2xl sm:text-3xl font-bold text-slate-800 tashkeel-text leading-relaxed">
+                ${escapeHtml(q.prompt)}
+              </h4>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              ${q.options.map((opt, i) => `
+                <button
+                  type="button"
+                  onclick="boostRocketChoice(${i}, ${q.correctIndex}, this)"
+                  class="student-opt-btn btn-3d bg-white hover:bg-indigo-50 border-2 border-indigo-200 text-slate-800 font-bold text-2xl sm:text-3xl py-4 px-5 rounded-2xl tashkeel-text transition"
+                >
+                  ${escapeHtml(opt)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (game.type === 'wordbuilder') {
+        initWordBuilderUI(card, q);
+      } else if (game.type === 'mcq') {
+        card.innerHTML = `
+          <div class="text-center py-4">
+            <span class="inline-block bg-sky-100 text-sky-800 px-4 py-1 rounded-full text-sm font-bold mb-4">
+              اختر الإجابة الصحيحة
+            </span>
             <h4 class="text-2xl sm:text-4xl font-bold text-slate-800 tashkeel-text leading-relaxed">
               ${escapeHtml(q.prompt)}
             </h4>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6">
+          <div class="grid grid-cols-1 gap-3.5 pt-4">
             ${q.options.map((opt, i) => `
               <button
                 type="button"
                 onclick="handleStudentAnswer(${i}, ${q.correctIndex}, this)"
-                class="student-opt-btn btn-3d bg-white hover:bg-sky-50 border-3 border-sky-300 text-slate-800 font-bold text-2xl sm:text-3xl py-5 px-6 rounded-2xl tashkeel-text transition"
+                class="student-opt-btn btn-3d bg-white hover:bg-sky-50 border-2 border-slate-200 text-slate-800 font-bold text-2xl sm:text-3xl py-4 px-6 rounded-2xl tashkeel-text transition"
               >
                 ${escapeHtml(opt)}
               </button>
@@ -2876,58 +3335,53 @@
           </div>
         `;
       } else if (game.type === 'sorting') {
-        const categories = game.categories || ['الفئة الأولى', 'الفئة الثانية'];
+        const categories = game.categories || ['المجموعة الأولى', 'المجموعة الثانية'];
         const basketColors = [
-          'from-sky-500 to-sky-600 border-sky-300',
-          'from-emerald-500 to-emerald-600 border-emerald-300',
-          'from-amber-500 to-amber-600 border-amber-300'
+          'from-amber-500 to-orange-500 border-amber-300',
+          'from-sky-500 to-blue-600 border-sky-300',
+          'from-emerald-500 to-teal-600 border-emerald-300'
         ];
-
         card.innerHTML = `
-          <div class="text-center my-auto py-2">
-            <div class="inline-block bg-amber-100 text-amber-900 px-4 py-1 rounded-full text-sm font-bold mb-4">
-              🧺 ضع البطاقة في السلة المناسبة لها
-            </div>
-            <div class="inline-block bg-gradient-to-b from-white to-sky-50 border-4 border-sky-400 shadow-lg rounded-3xl px-10 py-6 my-2 animate-float">
-              <span class="text-4xl sm:text-6xl font-bold text-slate-900 tashkeel-text">
-                ${escapeHtml(q.text)}
-              </span>
+          <div class="text-center py-3">
+            <span class="inline-block bg-amber-100 text-amber-900 px-4 py-1 rounded-full text-sm font-bold mb-3">
+              صنّف الكلمة التالية إلى السلة الصحيحة
+            </span>
+            <div class="inline-block bg-gradient-to-b from-slate-50 to-slate-100 border-2 border-slate-300 rounded-3xl px-10 py-6 shadow-inner my-2">
+              <span class="text-4xl sm:text-5xl font-bold text-slate-900 tashkeel-text">${escapeHtml(q.text)}</span>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-${categories.length} gap-4 pt-6">
-            ${categories.map((catName, i) => `
+          <div class="grid grid-cols-1 sm:grid-cols-${categories.length} gap-4 pt-4">
+            ${categories.map((catName, idx) => `
               <button
                 type="button"
-                onclick="handleStudentAnswer(${i}, ${q.categoryIndex}, this)"
-                class="student-opt-btn btn-3d bg-gradient-to-b ${basketColors[i % 3]} text-white font-bold text-xl sm:text-2xl py-5 px-4 rounded-3xl border-3 flex flex-col items-center justify-center gap-2 shadow-lg"
+                onclick="handleStudentSorting(${idx}, ${q.categoryIndex}, this)"
+                class="student-opt-btn btn-3d bg-gradient-to-b ${basketColors[idx % basketColors.length]} text-white border-2 rounded-3xl p-5 text-center flex flex-col items-center justify-center gap-2"
               >
                 <i class="fa-solid fa-basket-shopping text-3xl opacity-90"></i>
-                <span class="tashkeel-text">${escapeHtml(catName)}</span>
+                <span class="text-xl sm:text-2xl font-bold tashkeel-text">${escapeHtml(catName)}</span>
               </button>
             `).join('')}
           </div>
         `;
       } else if (game.type === 'missing') {
         card.innerHTML = `
-          <div class="text-center my-auto py-3">
-            <div class="inline-block bg-emerald-100 text-emerald-900 px-4 py-1 rounded-full text-sm font-bold mb-3">
-              🧩 أكمل الحرف أو الحركة الصحيحة
-            </div>
-            ${q.hint ? `<p class="text-base sm:text-lg text-slate-500 mb-3">💡 تلميح: ${escapeHtml(q.hint)}</p>` : ''}
-            <div class="flex items-center justify-center gap-2 text-4xl sm:text-6xl font-bold text-slate-900 tashkeel-text my-4" dir="rtl">
-              <span>${escapeHtml(q.wordBefore || '')}</span>
-              <span id="missing-slot-box" class="inline-flex items-center justify-center min-w-[75px] h-[75px] px-3 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-500 text-amber-700">
-                ؟
-              </span>
-              <span>${escapeHtml(q.wordAfter || '')}</span>
+          <div class="text-center py-3 space-y-3">
+            <span class="inline-block bg-emerald-100 text-emerald-900 px-4 py-1 rounded-full text-sm font-bold">
+              أكمل الكلمة بالبطاقة الصحيحة
+            </span>
+            ${q.hint ? `<p class="text-base sm:text-lg text-slate-500 font-semibold">💡 تلميح: ${escapeHtml(q.hint)}</p>` : ''}
+            <div class="py-6 px-4 bg-slate-50 rounded-3xl border-2 border-slate-200 flex items-center justify-center gap-1 flex-wrap" dir="rtl">
+              <span class="text-4xl sm:text-5xl font-bold text-slate-800 tashkeel-text">${escapeHtml(q.wordBefore)}</span>
+              <span id="missing-slot-box" class="inline-flex items-center justify-center min-w-[74px] h-16 px-3 rounded-2xl bg-amber-100 border-2 border-dashed border-amber-500 text-amber-800 text-3xl sm:text-4xl font-bold tashkeel-text">؟</span>
+              <span class="text-4xl sm:text-5xl font-bold text-slate-800 tashkeel-text">${escapeHtml(q.wordAfter)}</span>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-4 pt-6">
+          <div class="grid grid-cols-3 gap-3.5 pt-4">
             ${q.options.map((opt, i) => `
               <button
                 type="button"
                 onclick="handleStudentAnswer(${i}, ${q.correctIndex}, this, '${escapeHtml(opt)}')"
-                class="student-opt-btn btn-3d bg-white hover:bg-emerald-50 border-3 border-emerald-300 text-slate-800 font-bold text-3xl sm:text-4xl py-5 px-4 rounded-2xl tashkeel-text"
+                class="student-opt-btn btn-3d bg-white hover:bg-emerald-50 border-2 border-slate-200 text-slate-900 font-bold text-3xl sm:text-4xl py-5 rounded-2xl tashkeel-text transition"
               >
                 ${escapeHtml(opt)}
               </button>
@@ -2937,37 +3391,34 @@
       }
     }
 
-    window.handleStudentAnswer = function(chosenIndex, correctIndex, btnEl, chosenText = '') {
+    window.handleStudentAnswer = function(chosenIndex, correctIndex, btnEl, slotFillText = null) {
       if (state.questionLocked) return;
       state.questionLocked = true;
 
-      const isCorrect = chosenIndex === correctIndex;
       const allBtns = document.querySelectorAll('.student-opt-btn');
-      allBtns.forEach((b) => (b.disabled = true));
+      allBtns.forEach((b) => b.disabled = true);
 
-      const slotBox = document.getElementById('missing-slot-box');
-      if (slotBox && chosenText) {
-        slotBox.textContent = chosenText;
+      const isCorrect = chosenIndex === correctIndex;
+      if (slotFillText) {
+        const slot = document.getElementById('missing-slot-box');
+        if (slot) slot.textContent = slotFillText;
       }
 
       if (isCorrect) {
         state.studentScore += 1;
         playSound('correct');
-        btnEl.classList.remove('bg-white', 'border-sky-300', 'border-emerald-300');
-        btnEl.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-700', 'scale-105');
-        if (slotBox) {
-          slotBox.classList.remove('bg-amber-100', 'border-amber-500', 'text-amber-700');
-          slotBox.classList.add('bg-emerald-500', 'border-emerald-700', 'text-white', 'border-solid');
-        }
-        showToast('أحسنت! إجابة صحيحة 🌟', 'success');
+        btnEl.classList.remove('bg-white', 'border-slate-200', 'border-indigo-200', 'animate-target', 'animate-balloon');
+        btnEl.classList.add('!bg-emerald-500', '!border-emerald-700', '!text-white');
+        showToast('إجابة رائعة! أحسنت يا بطل 🌟', 'success');
       } else {
         playSound('wrong');
-        btnEl.classList.remove('bg-white');
-        btnEl.classList.add('!bg-rose-500', '!text-white', '!border-rose-700', 'animate-shake');
+        btnEl.classList.remove('bg-white', 'border-slate-200', 'border-indigo-200', 'animate-target', 'animate-balloon');
+        btnEl.classList.add('!bg-rose-500', '!border-rose-700', '!text-white', 'animate-shake');
         if (allBtns[correctIndex]) {
-          allBtns[correctIndex].classList.add('!bg-emerald-500', '!text-white', '!border-emerald-700');
+          allBtns[correctIndex].classList.remove('bg-white', 'border-slate-200', 'border-indigo-200', 'animate-target', 'animate-balloon');
+          allBtns[correctIndex].classList.add('!bg-emerald-500', '!border-emerald-700', '!text-white');
         }
-        showToast('حاول التركيز في السؤال القادم 💪', 'error');
+        showToast('حاول التركيز في السؤال القادم يا بطل 💪', 'error');
       }
 
       document.getElementById('student-live-score').textContent = state.studentScore;
@@ -2982,56 +3433,489 @@
       }, 1050);
     };
 
-    async function finishStudentAttempt(forcedByTimeout = false) {
+    window.handleStudentSorting = function(chosenCatIdx, correctCatIdx, btnEl) {
+      if (state.questionLocked) return;
+      state.questionLocked = true;
+
+      const allBtns = document.querySelectorAll('.student-opt-btn');
+      allBtns.forEach((b) => b.disabled = true);
+
+      const isCorrect = chosenCatIdx === correctCatIdx;
+      if (isCorrect) {
+        state.studentScore += 1;
+        playSound('correct');
+        btnEl.classList.add('ring-4', 'ring-emerald-300', 'scale-105');
+        showToast('تصنيف صحيح وممتاز! 👏', 'success');
+      } else {
+        playSound('wrong');
+        btnEl.classList.add('opacity-60', 'animate-shake');
+        if (allBtns[correctCatIdx]) {
+          allBtns[correctCatIdx].classList.add('ring-4', 'ring-emerald-400', 'scale-105');
+        }
+        showToast('انتبه للسلة الصحيحة في المرة القادمة 💡', 'error');
+      }
+
+      document.getElementById('student-live-score').textContent = state.studentScore;
+
+      setTimeout(() => {
+        state.currentQIndex += 1;
+        state.questionLocked = false;
+        if (state.activeSession) {
+          state.renderedQuestionKey = `${state.activeSession.id}_${state.currentQIndex}`;
+        }
+        renderStudentCurrentQuestion();
+      }, 1050);
+    };
+
+    async function finishStudentAttempt(forcedByTimeoutOrEnd = false) {
       if (state.studentFinishedLocal) return;
       state.studentFinishedLocal = true;
 
       const active = state.activeSession;
-      if (!active || !state.student) return;
+      const sessionId = active ? active.id : state.playingSessionId;
+      const maxScore = active ? active.totalQuestions : state.currentQIndex;
+      const elapsedMs = Math.max(500, Date.now() - (state.gameStartTimeMs || Date.now()));
+      const timeTakenSeconds = Number((elapsedMs / 1000).toFixed(1));
 
-      const rawElapsedMs = Math.max(500, Date.now() - state.gameStartTimeMs);
-      const maxDurationMs = (active.durationSeconds || 120) * 1000;
-      const exactElapsedMs = Math.min(maxDurationMs, rawElapsedMs);
-      const elapsedSeconds = Number((exactElapsedMs / 1000).toFixed(1));
-
-      if (!forcedByTimeout) {
-        playSound('win');
-        triggerConfettiBurst();
-      }
-
-      // تحديث واجهة الطالب فوراً
       document.getElementById('student-waiting-state').classList.add('hidden');
       document.getElementById('student-playing-state').classList.add('hidden');
       document.getElementById('student-finished-state').classList.remove('hidden');
 
-      document.getElementById('student-result-emoji').textContent = forcedByTimeout ? '⏰' : '🏆';
-      document.getElementById('student-result-heading').textContent = forcedByTimeout
-        ? 'انْتَهَى الْوَقْتُ الْمُحَدَّدُ لِلتَّحَدِّي!'
-        : 'أَحْسَنْتَ يَا بَطَلُ! لَقَدْ أَنْهَيْتَ التَّحَدِّي';
-      document.getElementById('student-final-score').textContent = `${state.studentScore} / ${active.totalQuestions}`;
-      document.getElementById('student-final-time').textContent = `${elapsedSeconds} ثانية`;
+      document.getElementById('student-final-score').textContent = `${state.studentScore} / ${maxScore}`;
+      document.getElementById('student-final-time').textContent = `${timeTakenSeconds} ثانية`;
 
-      // حفظ النتيجة والوقت الدقيق في Firestore (مفتاح فريد لكل طالب في كل جلسة لضمان محاولة واحدة)
-      if (currentUser) {
-        const subId = `${active.id}_${state.student.id}`;
+      if (forcedByTimeoutOrEnd) {
+        document.getElementById('student-result-emoji').textContent = '⏰';
+        document.getElementById('student-result-heading').textContent = 'انْتَهَى وَقْتُ الْجَوْلَةِ يَا بَطَلُ!';
+        document.getElementById('student-result-subtext').textContent = 'تم حفظ النقاط التي جمعتها حتى لحظة انتهاء الوقت';
+      } else {
+        playSound('win');
+        triggerConfettiBurst();
+        document.getElementById('student-result-emoji').textContent = '🏆';
+        document.getElementById('student-result-heading').textContent = 'أَحْسَنْتَ يَا بَطَلُ! لَقَدْ أَنْهَيْتَ التَّحَدِّي';
+        document.getElementById('student-result-subtext').textContent = 'تم تسجيل نتيجتك بنجاح في لوحة الترتيب لدى الأستاذ وائل';
+      }
+
+      if (currentUser && state.student && sessionId) {
+        const subId = `${sessionId}_${state.student.id}`;
         try {
-          const subRef = publicDoc('submissions', subId);
-          const snap = await getDoc(subRef);
-          if (!snap.exists()) {
-            await setDoc(subRef, {
-              sessionId: active.id,
+          const existingSnap = await getDoc(publicDoc('submissions', subId));
+          if (!existingSnap.exists()) {
+            await setDoc(publicDoc('submissions', subId), {
+              sessionId,
               studentId: state.student.id,
               studentName: state.student.name,
               score: state.studentScore,
-              maxScore: active.totalQuestions,
-              timeTakenSeconds: elapsedSeconds,
-              timeTakenMs: exactElapsedMs,
+              maxScore,
+              timeTakenSeconds,
+              timeTakenMs: elapsedMs,
               submittedAt: Date.now()
             });
           }
         } catch (err) {
           console.error('Error saving student submission:', err);
         }
+      }
+    }
+
+    // --- دوال التفاعل للألعاب الجديدة (المسدس، البالونات، الصاروخ، تركيب الكلمة) ---
+    window.fireAtTarget = function(chosenIndex, correctIndex, targetBtn) {
+      if (state.questionLocked) return;
+      playSound('laser');
+
+      const arena = document.getElementById('shooter-arena');
+      const turret = document.getElementById('laser-cannon-turret');
+      if (arena && turret && targetBtn) {
+        const arenaRect = arena.getBoundingClientRect();
+        const turretRect = turret.getBoundingClientRect();
+        const targetRect = targetBtn.getBoundingClientRect();
+
+        const startX = turretRect.left + turretRect.width / 2 - arenaRect.left;
+        const startY = turretRect.top + turretRect.height / 2 - arenaRect.top;
+        const endX = targetRect.left + targetRect.width / 2 - arenaRect.left;
+        const endY = targetRect.top + targetRect.height / 2 - arenaRect.top;
+
+        const angleDeg = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI) + 90;
+        turret.style.transform = `rotate(${angleDeg}deg) scale(1.12)`;
+
+        const beam = document.createElement('div');
+        beam.style.position = 'absolute';
+        beam.style.left = `${startX}px`;
+        beam.style.top = `${startY}px`;
+        beam.style.width = '14px';
+        beam.style.height = '14px';
+        beam.style.borderRadius = '9999px';
+        beam.style.backgroundColor = '#38BDF8';
+        beam.style.boxShadow = '0 0 18px 6px rgba(56,189,248,0.9)';
+        beam.style.zIndex = '20';
+        beam.style.pointerEvents = 'none';
+        beam.style.transition = 'all 0.18s ease-out';
+        arena.appendChild(beam);
+
+        requestAnimationFrame(() => {
+          beam.style.left = `${endX}px`;
+          beam.style.top = `${endY}px`;
+          beam.style.transform = 'scale(2.2)';
+        });
+
+        setTimeout(() => {
+          beam.remove();
+          handleStudentAnswer(chosenIndex, correctIndex, targetBtn);
+        }, 190);
+      } else {
+        handleStudentAnswer(chosenIndex, correctIndex, targetBtn);
+      }
+    };
+
+    window.popBalloonChoice = function(chosenIndex, correctIndex, balloonBtn) {
+      if (state.questionLocked) return;
+      playSound('pop');
+      if (chosenIndex === correctIndex) {
+        balloonBtn.classList.add('balloon-popped');
+      }
+      handleStudentAnswer(chosenIndex, correctIndex, balloonBtn);
+    };
+
+    window.boostRocketChoice = function(chosenIndex, correctIndex, btnEl) {
+      if (state.questionLocked) return;
+      if (chosenIndex === correctIndex) {
+        playSound('rocket');
+        const ship = document.getElementById('space-rocket-ship');
+        if (ship) {
+          ship.style.transform = 'scaleX(-1) translateX(-28px) scale(1.25)';
+        }
+      }
+      handleStudentAnswer(chosenIndex, correctIndex, btnEl);
+    };
+
+    function splitArabicGraphemes(word) {
+      // تفكيك الكلمة العربية إلى حروف مع حركاتها (فتحة، ضمة، كسرة، شدة، سكون، تنوين)
+      const matches = String(word || '').match(/[\u0621-\u064A][\u064B-\u065F\u0670]*/g);
+      return matches || Array.from(String(word || '').trim());
+    }
+
+    let wbState = null;
+
+    function initWordBuilderUI(card, q) {
+      const graphemes = splitArabicGraphemes(q.targetWord);
+      const shuffled = graphemes.map((ch, idx) => ({ ch, origIdx: idx }));
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      // ضمان ألا تكون مبعثرة بنفس الترتيب الأصلي تماماً إن أمكن
+      if (shuffled.length > 1 && shuffled.every((item, i) => item.origIdx === i)) {
+        [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+      }
+
+      wbState = {
+        targetWord: q.targetWord,
+        graphemes,
+        shuffled,
+        chosenTileIndices: []
+      };
+
+      renderWordBuilderBoard(card, q.hint);
+    }
+
+    function renderWordBuilderBoard(card, hintText = '') {
+      if (!wbState) return;
+      const { graphemes, shuffled, chosenTileIndices } = wbState;
+
+      card.innerHTML = `
+        <div class="text-center space-y-4">
+          <div class="inline-flex items-center gap-1.5 bg-teal-100 text-teal-900 px-4 py-1 rounded-full text-xs sm:text-sm font-bold">
+            <span>🔤</span>
+            <span>اضغط على الحروف بالترتيب الصحيح لتركيب الكلمة</span>
+          </div>
+          ${hintText ? `<p class="text-base sm:text-lg text-slate-600 font-semibold">💡 ${escapeHtml(hintText)}</p>` : ''}
+
+          <!-- خانات تركيب الكلمة -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5 py-4 px-3 bg-slate-50 rounded-3xl border-2 border-dashed border-teal-300" dir="rtl">
+            ${graphemes.map((_, slotIdx) => {
+              const tileIdx = chosenTileIndices[slotIdx];
+              const filled = tileIdx !== undefined;
+              const charText = filled ? shuffled[tileIdx].ch : '';
+              return `
+                <div class="wb-slot w-14 h-16 sm:w-16 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-bold tashkeel-text transition ${
+                  filled
+                    ? 'bg-teal-600 text-white shadow-md border-2 border-teal-700'
+                    : 'bg-white text-slate-300 border-2 border-dashed border-slate-300'
+                }">
+                  ${filled ? escapeHtml(charText) : '؟'}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- أزرار الحروف المبعثرة -->
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2" dir="rtl">
+            ${shuffled.map((item, idx) => {
+              const isUsed = chosenTileIndices.includes(idx);
+              return `
+                <button
+                  type="button"
+                  ${isUsed ? 'disabled' : ''}
+                  onclick="pickWordBuilderTile(${idx}, '${escapeHtml(hintText)}')"
+                  class="btn-3d w-16 h-16 sm:w-20 sm:h-20 rounded-2xl font-bold text-3xl sm:text-4xl tashkeel-text transition ${
+                    isUsed
+                      ? 'bg-slate-100 text-slate-300 border border-slate-200 opacity-40 cursor-not-allowed'
+                      : 'bg-white hover:bg-amber-50 border-2 border-amber-300 text-slate-900'
+                  }"
+                >
+                  ${escapeHtml(item.ch)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="pt-2">
+            <button type="button" onclick="resetWordBuilderAttempt('${escapeHtml(hintText)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm transition">
+              <i class="fa-solid fa-rotate-right ml-1"></i> مسح وإعادة ترتيب الحروف
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.pickWordBuilderTile = function(tileIdx, hintText) {
+      if (state.questionLocked || !wbState) return;
+      if (wbState.chosenTileIndices.includes(tileIdx)) return;
+      playSound('click');
+      wbState.chosenTileIndices.push(tileIdx);
+
+      const card = document.getElementById('student-question-card');
+      renderWordBuilderBoard(card, hintText);
+
+      if (wbState.chosenTileIndices.length === wbState.graphemes.length) {
+        state.questionLocked = true;
+        const assembled = wbState.chosenTileIndices.map((idx) => wbState.shuffled[idx].ch).join('');
+        const target = wbState.graphemes.join('');
+        const isCorrect = assembled === target;
+        const slots = card.querySelectorAll('.wb-slot');
+
+        if (isCorrect) {
+          state.studentScore += 1;
+          playSound('correct');
+          slots.forEach((s) => s.classList.add('!bg-emerald-500', '!border-emerald-700', 'scale-105'));
+          showToast(`ممتاز! ركّبت كلمة «${wbState.targetWord}» بنجاح 🌟`, 'success');
+        } else {
+          playSound('wrong');
+          slots.forEach((s) => s.classList.add('!bg-rose-500', '!border-rose-700', 'animate-shake'));
+          showToast(`الكلمة الصحيحة هي: «${wbState.targetWord}» 💪`, 'error');
+        }
+
+        document.getElementById('student-live-score').textContent = state.studentScore;
+        setTimeout(() => {
+          state.currentQIndex += 1;
+          state.questionLocked = false;
+          if (state.activeSession) {
+            state.renderedQuestionKey = `${state.activeSession.id}_${state.currentQIndex}`;
+          }
+          renderStudentCurrentQuestion();
+        }, 1250);
+      }
+    };
+
+    window.resetWordBuilderAttempt = function(hintText) {
+      if (state.questionLocked || !wbState) return;
+      playSound('click');
+      wbState.chosenTileIndices = [];
+      const card = document.getElementById('student-question-card');
+      renderWordBuilderBoard(card, hintText);
+    };
+
+    // ---------------------------------------------------------
+    // 14. إدارة وعرض لوحة شرف أفضل ٣ طلاب في منافسات اليوم
+    // ---------------------------------------------------------
+    const CHAMPION_AVATAR_PRESETS = [
+      { id: 'boy_crown', label: 'بطل التاج الذهبي', bg: 'from-amber-400 to-yellow-500', emoji: '🤴' },
+      { id: 'boy_star', label: 'نجم التفوق', bg: 'from-sky-500 to-blue-600', emoji: '🧑‍🎓' },
+      { id: 'boy_rocket', label: 'صاروخ السرعة', bg: 'from-emerald-500 to-teal-600', emoji: '🦸‍♂️' },
+      { id: 'trophy_king', label: 'حامل الكأس', bg: 'from-purple-500 to-indigo-600', emoji: '🏆' },
+      { id: 'reader_star', label: 'فارس القراءة', bg: 'from-rose-500 to-pink-600', emoji: '📖' },
+      { id: 'genius_medal', label: 'وسام الإبداع', bg: 'from-orange-500 to-amber-600', emoji: '🎖️' }
+    ];
+
+    function renderChampionAvatarHtml(photoUrl, presetId, sizeClasses = 'w-20 h-20 text-4xl') {
+      const preset = CHAMPION_AVATAR_PRESETS.find((p) => p.id === presetId) || CHAMPION_AVATAR_PRESETS[0];
+      const fallbackHtml = `<div class="w-full h-full bg-gradient-to-br ${preset.bg} flex items-center justify-center ${sizeClasses}">${preset.emoji}</div>`;
+      if (photoUrl && photoUrl.trim().startsWith('http')) {
+        return `
+          <img
+            src="${escapeHtml(photoUrl.trim())}"
+            alt="صورة البطل"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display:none" class="w-full h-full bg-gradient-to-br ${preset.bg} items-center justify-center ${sizeClasses}">${preset.emoji}</div>
+        `;
+      }
+      return fallbackHtml;
+    }
+
+    function initChampionAvatarPickers() {
+      [1, 2, 3].forEach((rank) => {
+        const container = document.getElementById(`champ-avatars-${rank}`);
+        if (!container) return;
+        const currentPreset = document.getElementById(`champ-preset-${rank}`).value;
+        container.innerHTML = CHAMPION_AVATAR_PRESETS.map((p) => `
+          <button
+            type="button"
+            onclick="selectChampionAvatarPreset(${rank}, '${p.id}')"
+            title="${p.label}"
+            class="h-10 rounded-xl bg-gradient-to-br ${p.bg} text-white text-lg flex items-center justify-center border-2 transition ${currentPreset === p.id ? 'border-slate-900 scale-105 shadow' : 'border-transparent opacity-80 hover:opacity-100'}"
+          >
+            ${p.emoji}
+          </button>
+        `).join('');
+        updateChampionFormPreview(rank);
+      });
+    }
+
+    window.selectChampionAvatarPreset = function(rank, presetId) {
+      playSound('click');
+      document.getElementById(`champ-preset-${rank}`).value = presetId;
+      initChampionAvatarPickers();
+    };
+
+    window.updateChampionFormPreview = function(rank) {
+      const previewEl = document.getElementById(`champ-preview-${rank}`);
+      if (!previewEl) return;
+      const photoUrl = document.getElementById(`champ-photo-${rank}`).value;
+      const presetId = document.getElementById(`champ-preset-${rank}`).value;
+      previewEl.innerHTML = renderChampionAvatarHtml(photoUrl, presetId, 'w-14 h-14 text-2xl');
+    };
+
+    function updateStudentsDatalist() {
+      const dl = document.getElementById('registered-students-datalist');
+      if (!dl) return;
+      dl.innerHTML = state.students.map((s) => `<option value="${escapeHtml(s.name)}"></option>`).join('');
+    }
+
+    function populateChampionsTeacherForm() {
+      const data = state.dailyChampions;
+      initChampionAvatarPickers();
+      if (!data) return;
+
+      const titleEl = document.getElementById('champions-board-title');
+      const visEl = document.getElementById('champions-board-visible');
+      if (titleEl && data.title) titleEl.value = data.title;
+      if (visEl) visEl.checked = data.visible !== false;
+
+      if (Array.isArray(data.winners)) {
+        [1, 2, 3].forEach((slot) => {
+          const w = data.winners[slot - 1];
+          if (!w) return;
+          const nEl = document.getElementById(`champ-name-${slot}`);
+          const pEl = document.getElementById(`champ-photo-${slot}`);
+          const prEl = document.getElementById(`champ-preset-${slot}`);
+          if (nEl) nEl.value = w.name || '';
+          if (pEl) pEl.value = w.photoUrl || '';
+          if (prEl && w.presetId) prEl.value = w.presetId;
+        });
+        initChampionAvatarPickers();
+      }
+    }
+
+    window.autofillChampionsFromLatestSession = function() {
+      playSound('click');
+      if (state.sessionsHistory.length === 0) {
+        showToast('لا توجد جولات مرسلة بعد لجلب الطلاب منها', 'warning');
+        return;
+      }
+      const latestSession = state.sessionsHistory[0];
+      const subs = state.submissions
+        .filter((s) => s.sessionId === latestSession.id)
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          const tA = a.timeTakenMs !== undefined ? Number(a.timeTakenMs) : Number(a.timeTakenSeconds) * 1000;
+          const tB = b.timeTakenMs !== undefined ? Number(b.timeTakenMs) : Number(b.timeTakenSeconds) * 1000;
+          return tA - tB;
+        });
+
+      if (subs.length === 0) {
+        showToast('لم يُنهِ أي طالب الجولة الأخيرة بعد', 'warning');
+        return;
+      }
+
+      [1, 2, 3].forEach((slot) => {
+        const sub = subs[slot - 1];
+        const nEl = document.getElementById(`champ-name-${slot}`);
+        if (nEl) nEl.value = sub ? sub.studentName : '';
+      });
+
+      playSound('correct');
+      showToast('تم جلب أسماء ٣ طلاب متميزين من آخر جولة! اضغط «حفظ ونشر» لاعتمادهم 👑', 'success');
+    };
+
+    window.saveDailyChampions = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const title = document.getElementById('champions-board-title').value.trim() || 'لوحة الشرف';
+      const visible = document.getElementById('champions-board-visible').checked;
+      const winners = [1, 2, 3].map((slot) => ({
+        name: document.getElementById(`champ-name-${slot}`).value.trim(),
+        photoUrl: document.getElementById(`champ-photo-${slot}`).value.trim(),
+        presetId: document.getElementById(`champ-preset-${slot}`).value || 'boy_crown'
+      }));
+
+      try {
+        await setDoc(publicDoc('settings', 'daily_champions'), {
+          title,
+          visible,
+          winners,
+          updatedAt: Date.now()
+        });
+        playSound('win');
+        showToast('تم حفظ ونشر لوحة الشرف بنجاح 👑', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء حفظ لوحة الشرف', 'error');
+      }
+    };
+
+    function renderDailyChampionsShowcase() {
+      const loginBox = document.getElementById('login-champions-showcase');
+      const loginCards = document.getElementById('login-champions-cards');
+      const loginSubtitle = document.getElementById('showcase-champions-subtitle');
+
+      const studentBox = document.getElementById('student-waiting-champions');
+      const studentCards = document.getElementById('student-champions-cards');
+      const studentSubtitle = document.getElementById('student-champions-subtitle');
+
+      const data = state.dailyChampions;
+      const validWinners = data && data.visible !== false && Array.isArray(data.winners)
+        ? data.winners.filter((w) => w && w.name && w.name.trim().length > 0)
+        : [];
+
+      if (validWinners.length === 0) {
+        if (loginBox) loginBox.classList.add('hidden');
+        if (studentBox) studentBox.classList.add('hidden');
+        return;
+      }
+
+      const boardTitle = data.title || 'لوحة الشرف';
+      if (loginSubtitle) loginSubtitle.textContent = boardTitle;
+      if (studentSubtitle) studentSubtitle.textContent = boardTitle;
+
+      const cardsHtml = validWinners.map((w) => `
+        <div class="bg-gradient-to-b from-amber-50/90 via-white to-white border-2 border-amber-300/90 shadow-md rounded-3xl p-5 text-center flex flex-col items-center justify-center transition hover:scale-[1.02]">
+          <div class="w-24 h-24 rounded-2xl overflow-hidden border-2 border-amber-400 ring-4 ring-amber-100 mb-3.5 shadow-md bg-white">
+            ${renderChampionAvatarHtml(w.photoUrl, w.presetId, 'w-24 h-24 text-5xl')}
+          </div>
+          <h4 class="text-lg sm:text-xl font-bold text-slate-900 line-clamp-1">${escapeHtml(w.name)}</h4>
+        </div>
+      `).join('');
+
+      if (loginBox && loginCards) {
+        loginBox.classList.remove('hidden');
+        loginCards.innerHTML = cardsHtml;
+      }
+      if (studentBox && studentCards) {
+        studentBox.classList.remove('hidden');
+        studentCards.innerHTML = cardsHtml;
       }
     }
 
@@ -3219,6 +4103,7 @@
 
     // بدء التشغيل التلقائي عند تحميل الصفحة
     window.addEventListener('DOMContentLoaded', () => {
+      state.games = getDefaultSampleGames();
       setupPwaInstall();
       startLiveCountdownLoop();
       initFirebaseAndSync();
